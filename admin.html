@@ -333,6 +333,7 @@ html.admin-login-locked, body.admin-login-locked { overflow: hidden !important; 
     .btn-outline{background:var(--card);border:1px solid var(--border);color:var(--text)}
     .accessibility-bar{position:fixed;top:0.6rem;left:50%;transform:translateX(-50%);width:auto;max-width:calc(100% - 2rem);height:44px;display:flex;justify-content:center;align-items:center;padding:0 1rem;z-index:1000;gap:0.5rem;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,0.18);background:rgba(37,99,235,0.75)}
     .control-btn{background:rgba(255,255,255,.2);border:none;color:#fff;width:36px;height:36px;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.9rem;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;}
+    /* Impede que a senha e o e-mail sejam forçados para maiúsculo */
 
     /* ── CADASTRO IA — estilos incorporados ── */
     .livro-upload-btn{display:flex !important;align-items:center;justify-content:center !important;text-align:center !important;gap:.5rem;padding:.3rem .55rem !important;cursor:pointer;border-radius:8px;font-weight:700;font-size:.82rem !important;line-height:1.15 !important;height:3rem !important;min-height:3rem !important;max-height:3rem !important;box-sizing:border-box;margin:0 !important;overflow:hidden;}
@@ -422,6 +423,14 @@ html.admin-login-locked, body.admin-login-locked { overflow: hidden !important; 
     [data-theme=dark] .status-msg.info{background:#1e3a5f;color:#93c5fd;}
     [data-theme=dark] .status-msg.ok{background:#064e3b;color:#6ee7b7;}
     [data-theme=dark] .status-msg.erro{background:#7f1d1d;color:#fca5a5;}
+
+    /* Impede que a senha e o e-mail sejam forçados para maiúsculo */
+    #adminLoginPassword,
+    #adminLoginEmail,
+    input[type="password"],
+    input[type="email"] {
+        text-transform: none !important;
+    }
     
 
 </style>
