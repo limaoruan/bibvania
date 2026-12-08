@@ -1,5 +1,8 @@
+/* ==========================================================================
+   BibVânia Online — Tema Netflix (Unificado e Limpo)
+   ========================================================================== */
 
-/* ── Tema ─────────────────────────────────────────────────────────────── */
+/* ── 1. Tema e Variáveis Globais ────────────────────────────────────────── */
 :root{
   --primary:#e50914;--primary-hover:#f6121d;--success:#46d369;--danger:#ff4d4f;
   --bg:#f3f3f3;--card:#ffffff;--card-bg:#ffffff;--text:#141414;--text-light:#5f5f66;--border:#dcdce0;
@@ -7,8 +10,8 @@
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
   --shadow:0 8px 28px rgba(0,0,0,.18);
-  --touch:44px;               /* alvo mínimo de toque (Apple/Google) */
-  --bar-h:44px;               /* altura da barra de acessibilidade */
+  --touch:44px;
+  --bar-h:44px;
   --pad-x:clamp(1rem,4vw,3rem);
   --font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
   color-scheme:light;
@@ -18,7 +21,6 @@
   --shadow:0 8px 28px rgba(0,0,0,.65);
   color-scheme:dark;
 }
-/* Segue o sistema quando o usuário ainda não escolheu tema */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     --bg:#141414;--card:#1f1f1f;--card-bg:#1f1f1f;--text:#f5f5f5;--text-light:#a3a3ab;--border:#333338;
@@ -27,24 +29,21 @@
   }
 }
 
-/* ── Reset / base ─────────────────────────────────────────────────────── */
+/* ── 2. Reset e Base ────────────────────────────────────────────────────── */
 *,*::before,*::after{box-sizing:border-box}
 html{
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
   scroll-padding-top:calc(var(--sat) + 4rem);
-  background:var(--bg);
-  height:100%;
+  background:var(--bg);height:100%;
 }
 body{
-  margin:0;
-  font-family:var(--font);font-size:var(--font-size);line-height:1.4;
+  margin:0;font-family:var(--font);font-size:var(--font-size);line-height:1.4;
   background:var(--bg);color:var(--text);
   min-height:100vh;min-height:100dvh;
-  overflow-x:hidden;
-  overscroll-behavior-y:none;
+  overflow-x:hidden;overscroll-behavior-y:none;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   -webkit-tap-highlight-color:transparent;
-  padding-left:var(--sal);padding-right:var(--sar);   /* notch em landscape */
+  padding-left:var(--sal);padding-right:var(--sar);
   transition:background-color .25s,color .25s;
 }
 .no-theme-transition,.no-theme-transition *{transition:none!important}
@@ -57,7 +56,10 @@ img,svg,video{max-width:100%;height:auto}
 :focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 :focus:not(:focus-visible){outline:0}
 
-/* Acessibilidade: pular navegação */
+/* Esconder header antigo */
+header[role=banner]{display:none!important}
+
+/* Skip link (acessibilidade) */
 .skip-link{
   position:fixed;left:calc(var(--sal) + 1rem);top:-5rem;z-index:99999;
   background:#2563eb;color:#fff;padding:.7rem 1rem;border-radius:6px;
@@ -65,406 +67,178 @@ img,svg,video{max-width:100%;height:auto}
 }
 .skip-link:focus{top:calc(var(--sat) + .5rem)}
 
-/* ── Barra de acessibilidade (flutuante, vidro escuro) ────────────────── */
+/* ── 3. Barra de Acessibilidade ─────────────────────────────────────────── */
 .accessibility-bar{
-  position:fixed;
-  top:calc(var(--sat) + .5rem);
-  left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);
-  max-width:calc(100vw - var(--sal) - var(--sar) - 1rem);
-  z-index:1000;
+  position:fixed;top:calc(var(--sat) + .5rem);left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);
+  max-width:calc(100vw - var(--sal) - var(--sar) - 1rem);z-index:1000;
   display:flex;align-items:center;flex-wrap:nowrap;gap:.4rem;
   padding:.3rem .45rem;border-radius:12px;
-  background:rgba(20,20,20,.92);
-  border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 20px rgba(0,0,0,.45);
+  background:rgba(20,20,20,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 20px rgba(0,0,0,.45);
   color:#fff;
 }
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  .accessibility-bar{
-    background:rgba(20,20,20,.82);
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  }
+  .accessibility-bar{background:rgba(20,20,20,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);}
 }
-.control-btn{
-  min-width:36px;min-height:36px;border:0;border-radius:8px;color:#fff;
-  background:rgba(255,255,255,.14);transition:background .15s,transform .1s;
-}
+.control-btn{min-width:36px;min-height:36px;border:0;border-radius:8px;color:#fff;background:rgba(255,255,255,.14);transition:background .15s,transform .1s;}
 .control-btn:active{transform:scale(.93)}
-
 .menu-atalhos{position:relative}
-.menu-atalhos-btn{
-  display:flex;align-items:center;gap:.35rem;min-height:36px;padding:0 .6rem;
-  border-radius:8px;background:rgba(255,255,255,.14);color:#fff;border:0;
-}
+.menu-atalhos-btn{display:flex;align-items:center;gap:.35rem;min-height:36px;padding:0 .6rem;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;border:0;}
 .menu-atalhos-chevron{font-size:.6rem;transition:transform .2s}
 .menu-atalhos.aberto .menu-atalhos-chevron{transform:rotate(180deg)}
 .menu-atalhos-lista{
   display:none;position:absolute;top:calc(100% + .6rem);left:0;
   min-width:220px;max-width:calc(100vw - 2rem);
   background:#181818;border:1px solid #333;border-radius:10px;padding:.35rem;
-  box-shadow:var(--shadow);z-index:1100;
-  max-height:calc(100dvh - var(--sat) - 6rem);overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:var(--shadow);z-index:1100;max-height:calc(100dvh - var(--sat) - 6rem);overflow-y:auto;
 }
 .menu-atalhos.aberto .menu-atalhos-lista{display:block}
-.menu-atalhos-item{
-  display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;
-  background:none;border:0;color:#f5f5f5;font-size:.85rem;font-weight:600;
-  padding:.7rem .8rem;min-height:var(--touch);border-radius:6px;
-}
-.menu-atalhos-item:focus-visible{background:var(--primary);color:#fff}
-.menu-atalhos-item-emoji{font-size:1.05rem}
-
-/* Hover só em dispositivos com mouse (evita “hover preso” no iPhone/Android) */
+.menu-atalhos-item{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:none;border:0;color:#f5f5f5;font-size:.85rem;font-weight:600;padding:.7rem .8rem;min-height:var(--touch);border-radius:6px;}
 @media (hover:hover) and (pointer:fine){
   .control-btn:hover{background:rgba(255,255,255,.28)}
   .menu-atalhos-btn:hover{background:rgba(255,255,255,.28)}
   .menu-atalhos-item:hover{background:var(--primary);color:#fff}
 }
-
-/* ── Cabeçalho antigo (escondido pelo layout Netflix) ─────────────────── */
-header[role=banner]{display:none!important}
-
-/* ── Estrutura geral ──────────────────────────────────────────────────── */
-.container{width:100%;max-width:1000px;margin:0 auto;padding:0 clamp(.75rem,3vw,1.5rem) 2rem}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.1rem;box-shadow:var(--shadow)}
-.form-group{margin-bottom:.9rem}
-.form-group label,label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--text-light);margin-bottom:.35rem}
-select,input[type=search],input[type=text],input[type=password],input[type=email],input[type=number],textarea{
-  width:100%;font:inherit;
-  font-size:16px;font-size:max(16px,.95rem);   /* ≥16px: iOS não dá zoom ao focar */
-  min-height:var(--touch);
-  color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.7rem .8rem;
-  -webkit-appearance:none;appearance:none;
-}
-select{
-  background-image:linear-gradient(45deg,transparent 50%,var(--text-light) 50%),linear-gradient(135deg,var(--text-light) 50%,transparent 50%);
-  background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;
-  background-size:6px 6px;background-repeat:no-repeat;padding-right:2rem;
-}
-select:focus,input:focus,textarea:focus{border-color:var(--primary);outline:0;box-shadow:0 0 0 3px rgba(229,9,20,.28)}
-input[type=search]::-webkit-search-cancel-button,
-input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
-.search-voice-wrap{position:relative;display:flex;align-items:center}
-.search-voice-wrap input{padding-right:5.5rem}
-.clear-btn{
-  position:absolute;right:3rem;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);
-  display:none;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
-  background:var(--border);color:var(--text);border:0;font-size:.8rem;
-}
-.search-voice-wrap button:not(.clear-btn){
-  position:absolute;right:.5rem;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);
-  width:36px;height:36px;border-radius:50%;border:0;background:var(--primary);color:#fff;
-}
-.voice-btn,.search-voice-wrap .voice-btn{display:none!important}
-
-/* ── Botões ───────────────────────────────────────────────────────────── */
-.btn-block{transition:transform .1s,background .15s,opacity .15s;min-height:var(--touch);border-radius:6px;font-weight:800}
-.btn-block:active{transform:scale(.97)}
-.btn-primary{background:var(--primary);color:#fff;border:0}
-.btn-outline{background:rgba(128,128,128,.18);border:0;color:var(--text)}
-button:disabled,.btn-block:disabled{opacity:.45;cursor:not-allowed;transform:none}
-@media (hover:hover) and (pointer:fine){
-  .btn-primary:hover{background:var(--primary-hover)}
-  .btn-outline:hover{background:rgba(128,128,128,.32)}
-  .clear-btn:hover{background:var(--primary);color:#fff}
+/* Esconde no celular */
+@media (max-width: 768px) {
+    .accessibility-bar { display: none !important; }
+    .skip-link { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .skip-link:focus { position: fixed; left: 1rem; top: 1rem; width: auto; height: auto; z-index: 99999; display: block; }
 }
 
-/* ── Carrossel (1 livro por página) ───────────────────────────────────── */
-#carrossel-outer{position:relative;padding:0 clamp(1.4rem,5vw,2.6rem)}
-#listaLivros{min-height:300px;touch-action:pan-y}
-.carrossel-btn-lateral{
-  position:absolute;top:0;bottom:0;margin:auto 0;z-index:5;
-  width:clamp(34px,6vw,48px);height:clamp(64px,14vw,96px);
-  background:rgba(20,20,20,.75);color:#fff;border:0;border-radius:6px;font-size:1.4rem;
-  display:flex;align-items:center;justify-content:center;transition:background .15s,transform .15s;
-}
-.carrossel-btn-lateral[data-dir=prev]{left:0}
-.carrossel-btn-lateral[data-dir=next]{right:0}
-#acervo-nav-wrapper{display:flex;justify-content:center;margin-top:.9rem}
-#acervo-nav-carrossel{pointer-events:auto!important}
-.carrossel-info-inner{
-  background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;
-  padding:.55rem 1.4rem;font-weight:800;font-size:.9rem;min-height:var(--touch);
-}
-@media (hover:hover) and (pointer:fine){
-  .carrossel-btn-lateral:hover{background:var(--primary);-webkit-transform:scale(1.08);transform:scale(1.08)}
-  .carrossel-info-inner:hover{border-color:var(--primary);color:var(--primary)}
-}
-
-/* ── Card do livro ────────────────────────────────────────────────────── */
-.book-item{
-  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:clamp(.8rem,3vw,1.4rem);box-shadow:var(--shadow);
-  animation:bv-entrada .28s ease both;position:relative;overflow:hidden;
-}
-.book-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary)}
-@keyframes bv-entrada{from{opacity:0;-webkit-transform:translateY(10px);transform:translateY(10px)}to{opacity:1;-webkit-transform:none;transform:none}}
-.book-header{display:grid;grid-template-columns:clamp(112px,34vw,270px) minmax(0,1fr);gap:clamp(.8rem,3vw,1.6rem);align-items:start}
-.book-header-inner{display:flex;flex-direction:column;gap:.6rem;min-width:0}
-.book-title{font-size:clamp(1rem,3.8vw,1.7rem);font-weight:900;line-height:1.15;overflow-wrap:anywhere;word-break:break-word}
-
-.book-cover-wrap{
-  position:relative;aspect-ratio:2/3;width:100%;border-radius:6px;overflow:hidden;
-  background:linear-gradient(160deg,#2a2a2e,#0e0e10);box-shadow:0 10px 26px rgba(0,0,0,.5);
-  display:flex;align-items:center;justify-content:center;transition:transform .2s;
-}
-/* Fallback de aspect-ratio (iOS < 15, navegadores antigos) */
-@supports not (aspect-ratio:2/3){
-  .book-cover-wrap,.bv-cover,.bv-info-capa-wrap,.reserva-livro-capa-wrap{height:0;padding-top:150%}
-  .book-cover-wrap>*,.bv-cover>*,.bv-info-capa-wrap>*,.reserva-livro-capa-wrap>*{position:absolute;top:0;left:0}
-}
-.book-cover-wrap:not(.capa-carregada){
-  background:linear-gradient(100deg,#222 30%,#343438 50%,#222 70%);background-size:220% 100%;
-  animation:bv-shimmer 1.3s linear infinite;
-}
-@keyframes bv-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
-.book-cover-wrap.has-image{cursor:zoom-in}
-.book-cover-label{
-  position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;color:#8d8d94;font-weight:800;font-size:.7rem;letter-spacing:.1em;padding:.5rem;
-}
-.cover-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
-.cover-img:not([src]),.cover-img[src=""]{display:none}
-@media (hover:hover) and (pointer:fine){.book-cover-wrap.has-image:hover{-webkit-transform:scale(1.04);transform:scale(1.04)}}
-
-.book-meta-box{display:flex;flex-direction:column;gap:.3rem;font-size:clamp(.68rem,2.4vw,.85rem);color:var(--text-light)}
-.book-meta-item strong{color:var(--text);font-weight:800;margin-right:.25rem}
-.book-meta-single{overflow-wrap:anywhere}
-.meta-categoria{margin-top:.1rem}
-.book-meta-box span[class*=cat],.meta-categoria span{display:inline-block;border:1px solid currentColor;border-radius:3px;padding:.05rem .4rem;font-weight:800;font-size:.72rem}
-
-.book-status-row.stacked{margin-top:.2rem}
-.book-status-badge-row{width:100%}
-.badge-reserva-grupo{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem}
-.badge-reserva-grupo>span{border-radius:4px!important;padding:.2rem .5rem!important;font-size:.72rem!important}
-.btn-reservar-livro{width:100%;max-width:300px;padding:.85rem 1rem}
-
-/* ── Lightbox de capa ─────────────────────────────────────────────────── */
-.lightbox-overlay{
-  display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:3000;align-items:center;justify-content:center;
-  padding:calc(var(--sat) + 1rem) calc(var(--sar) + 1rem) calc(var(--sab) + 4.5rem) calc(var(--sal) + 1rem);
-}
-.lightbox-overlay.open{display:flex}
-.lightbox-bg{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.lightbox-img-wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.8rem;max-width:100%;max-height:100%}
-.lightbox-img-wrap img{
-  max-width:min(92vw,640px);
-  max-height:calc(100vh - 11rem);max-height:calc(100dvh - 11rem);
-  object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.8);
-}
-.lightbox-img-title{color:#fff;text-align:center;font-weight:800;font-size:.9rem;max-width:90vw}
-.lightbox-back{
-  position:absolute;z-index:2;bottom:calc(var(--sab) + 1.2rem);left:50%;
-  -webkit-transform:translateX(-50%);transform:translateX(-50%);
-  background:var(--primary);color:#fff;border:0;border-radius:6px;padding:.8rem 1.6rem;min-height:var(--touch);font-weight:800;
-}
-
-/* ── Modais ───────────────────────────────────────────────────────────── */
-.modal{
-  position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;display:flex;align-items:center;justify-content:center;
-  padding:calc(var(--sat) + .75rem) calc(var(--sar) + .75rem) calc(var(--sab) + .75rem) calc(var(--sal) + .75rem);
-  background:rgba(0,0,0,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
-}
-.modal-content{
-  position:relative;width:100%;max-width:560px;max-height:100%;
-  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;
-  padding:1.3rem;box-shadow:var(--shadow);animation:bv-entrada .22s ease both;
-}
-.modal-content h2{color:var(--primary);font-size:1.05rem;font-weight:900;letter-spacing:.06em;margin:0 2.5rem .9rem 0}
-.modal-close-btn{
-  position:absolute;top:.5rem;right:.5rem;width:var(--touch);height:var(--touch);border-radius:50%;border:0;
-  background:rgba(128,128,128,.25);color:var(--text);font-size:1.5rem;line-height:1;z-index:2;
-}
-@media (hover:hover) and (pointer:fine){.modal-close-btn:hover{background:var(--primary);color:#fff}}
-
-.reserva-regras-livro-label{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--text-light)}
-.reserva-regras-livro{font-weight:900;font-size:1.05rem;margin:.15rem 0 .8rem;overflow-wrap:anywhere}
-.reserva-regras-lista{list-style:none;padding:0;display:flex;flex-direction:column;gap:.55rem;margin:0 0 1rem;font-size:.78rem;line-height:1.5;text-transform:none;color:var(--text-light)}
-.reserva-regras-lista li{padding:.6rem .75rem;background:var(--bg);border-left:3px solid var(--primary);border-radius:4px}
-.reserva-regras-lista strong{color:var(--text)}
-.reserva-modal-execuções{display:flex;gap:.6rem;margin-top:1rem}
-.reserva-modal-execuções .btn-block{flex:1}
-@media (max-width:420px){.reserva-modal-execuções{flex-direction:column-reverse}}
-
-.reserva-livro-resumo{display:flex;justify-content:center;margin-bottom:.8rem}
-.reserva-livro-capa-wrap{
-  position:relative;width:clamp(100px,34vw,150px);aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#1a1a1d;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);
-}
-.reserva-livro-capa{width:100%;height:100%;object-fit:cover}
-.reserva-livro-sem-capa{color:#8d8d94;font-weight:800;font-size:.7rem;text-align:center;letter-spacing:.1em}
-.reserva-livro-capa[hidden],.reserva-livro-sem-capa[hidden]{display:none}
-.reserva-livro-metadados{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0 0 1rem}
-.reserva-livro-meta-item{background:var(--bg);border-radius:6px;padding:.5rem .65rem;min-width:0}
-.reserva-livro-meta-item--largo{grid-column:1/-1}
-.reserva-livro-meta-item dt{font-size:.62rem;font-weight:800;letter-spacing:.08em;color:var(--text-light)}
-.reserva-livro-meta-item dd{margin:0;font-size:.85rem;font-weight:700;overflow-wrap:anywhere}
-
-.reserva-perfil-filtros{border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem .8rem;margin:0 0 .9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;min-width:0}
-.reserva-perfil-filtros legend{font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--text-light);padding:0 .3rem}
-.reserva-perfil-filtros label{display:flex;align-items:center;gap:.45rem;margin:0;color:var(--text);font-size:.78rem;min-height:var(--touch);cursor:pointer}
-.reserva-perfil-filtros input{width:20px;height:20px;min-height:0;accent-color:var(--primary)}
-.reserva-perfil-filtros small{flex-basis:100%;color:var(--text-light);font-size:.66rem;font-weight:700}
-.reserva-ajuda{padding:.7rem;font-size:.75rem;color:var(--text-light);text-transform:none;text-align:center}
-.reserva-pessoas-resultados{display:flex;flex-direction:column;gap:.4rem;margin:.6rem 0;max-height:210px;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.reserva-pessoa-opcao{
-  display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;width:100%;text-align:left;
-  background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.65rem .8rem;min-height:var(--touch);
-  transition:border-color .15s,background .15s;
-}
-.reserva-pessoa-opcao:focus-visible{border-color:var(--primary);background:rgba(229,9,20,.1)}
-.reserva-pessoa-opcao span{font-size:.7rem;color:var(--text-light);font-weight:700}
-.reserva-pessoa-selecionada{display:flex;flex-direction:column;gap:.25rem;background:rgba(229,9,20,.1);border:1px solid var(--primary);border-radius:8px;padding:.8rem;margin-top:.6rem}
-.reserva-pessoa-selecionada strong{font-size:.68rem;letter-spacing:.08em;color:var(--primary)}
-.reserva-pessoa-selecionada small{font-size:.7rem;color:var(--text-light);text-transform:none}
-.reserva-feedback{min-height:1.3em;margin-top:.6rem;font-size:.78rem;font-weight:800;color:var(--primary);text-align:center}
-@media (hover:hover) and (pointer:fine){
-  .reserva-pessoa-opcao:hover{border-color:var(--primary);background:rgba(229,9,20,.1)}
-}
-
-/* ── Rodapé ───────────────────────────────────────────────────────────── */
-.site-footer{text-align:center;margin-top:1rem;padding-bottom:calc(.5rem + var(--sab))!important}
-.license-link{color:var(--primary);text-decoration:none;font-weight:700}
-@media (hover:hover){.license-link:hover{text-decoration:underline}}
-
-/* ==========================================================================
-   Layout Netflix (prefixo bv-)
-   ========================================================================== */
+/* ── 4. Topo / Nav (Layout Definitivo) ──────────────────────────────────── */
 #conteudo-principal{
-  --bv-accent:#e50914;
-  --bv-bg:var(--bg,#141414);
-  --bv-surface:var(--card,#222);
-  --bv-text:var(--text,#f5f5f5);
-  --bv-muted:var(--text-light,#a5a5ad);
-  --bv-line:var(--border,#333);
-  padding-top:calc(var(--sat) + var(--bar-h) + 1rem);   /* espaço p/ barra fixa */
+  padding-top:calc(var(--sat) + 1rem);
   padding-bottom:calc(2rem + var(--sab));
 }
-
-/* ---------- Nav ---------- */
 .bv-nav{
   position:-webkit-sticky;position:sticky;
-  top:calc(var(--sat) + var(--bar-h) + .6rem);
-  z-index:15;
-  display:flex;align-items:center;gap:.75rem;
-  padding:.7rem var(--pad-x);
-  background:var(--bv-bg);
-  border-bottom:1px solid var(--bv-line);
-  margin-bottom:.5rem;
-}
-@supports (background:color-mix(in srgb,red,blue)){
-  .bv-nav{background:color-mix(in srgb,var(--bv-bg) 88%,transparent)}
-}
-@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  .bv-nav{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-}
-.bv-logo{color:var(--bv-accent);font-weight:900;letter-spacing:.04em;font-size:clamp(1rem,3.5vw,1.5rem);white-space:nowrap}
-.bv-search{
-  margin-left:auto;display:flex;align-items:center;gap:.4rem;
-  background:var(--bv-surface);border:1px solid var(--bv-line);border-radius:6px;
-  padding:0 .6rem;flex:0 1 320px;min-width:0;
-}
-.bv-search input{
-  background:none;border:0;outline:0;box-shadow:none;color:var(--bv-text);
-  padding:.55rem .3rem;width:100%;min-height:40px;
-  font:inherit;font-size:16px;   /* evita zoom no iPhone */
-  min-width:0;
-}
-.bv-search input::placeholder{color:var(--bv-muted)}
-.bv-icon-btn{
-  background:var(--bv-surface);color:var(--bv-text);border:1px solid var(--bv-line);border-radius:6px;
-  width:var(--touch);height:var(--touch);flex:none;font-size:1rem;
-}
-@media (hover:hover) and (pointer:fine){.bv-icon-btn:hover{border-color:var(--bv-accent)}}
-@media (max-width:420px){
-  .bv-nav{gap:.5rem}
-  .bv-search{flex:1 1 auto}
+  top:0;z-index:100;
+  display:flex !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:space-between !important;
+  gap:8px !important;padding:10px 16px !important;
+  background:#141414 !important;border-bottom:1px solid #222 !important;
+  margin:0 !important;width:100% !important;box-sizing:border-box !important;
 }
 
-/* ---------- Hero ---------- */
-.bv-hero{
-  position:relative;
-  min-height:min(60vh,460px);min-height:min(60svh,460px);
-  display:flex;align-items:flex-end;
-  padding:clamp(1rem,4vw,3rem);color:#fff;overflow:hidden;margin-bottom:.5rem;
-  background:linear-gradient(155deg,#2a2a2a,#0d0d0d);
+/* Logo (Link) */
+a.bv-logo{
+  color:#e50914 !important;background:transparent !important;border:none !important;
+  padding:0 !important;margin:0 !important;box-shadow:none !important;text-decoration:none !important;
+  font-weight:900 !important;font-size:1.4rem !important;line-height:1 !important;
+  letter-spacing:.05em !important;white-space:nowrap !important;
+  flex:0 0 auto !important;display:inline-block !important;
 }
+a.bv-logo:hover,a.bv-logo:focus{color:#f6121d !important;}
+
+/* Caixa de Busca */
+.bv-nav .bv-search{
+  display:flex !important;align-items:center !important;
+  flex:1 1 auto !important;min-width:0 !important;
+  height:40px !important;background:#222 !important;border:1px solid #333 !important;
+  border-radius:6px !important;padding:0 8px !important;margin:0 4px !important;overflow:hidden !important;
+}
+.bv-nav .bv-search span[aria-hidden="true"]{
+  flex-shrink:0 !important;font-size:.9rem !important;color:#888 !important;margin-right:6px !important;display:flex;align-items:center;
+}
+.bv-nav .bv-search input{
+  flex:1 1 auto !important;width:100% !important;min-width:0 !important;height:100% !important;
+  background:transparent !important;border:none !important;color:#fff !important;
+  font-size:0.9rem !important;padding:0 !important;margin:0 !important;outline:none !important;box-shadow:none !important;
+}
+.bv-nav .bv-search input::placeholder{color:#888 !important;opacity:1 !important;}
+
+/* Botão (Lua/PDF) */
+.bv-nav .bv-icon-btn{
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  flex:0 0 40px !important;width:40px !important;height:40px !important;
+  background:#222 !important;border:1px solid #333 !important;border-radius:6px !important;
+  color:#fff !important;font-size:1.1rem !important;padding:0 !important;margin:0 !important;
+  cursor:pointer !important;box-sizing:border-box !important;
+}
+@media (max-width:360px){
+  .bv-nav{padding:10px 8px !important;gap:6px !important}
+  a.bv-logo{font-size:1.1rem !important}
+}
+
+/* ── 5. Hero ────────────────────────────────────────────────────────────── */
+.bv-hero{
+  position:relative;min-height:min(50vh,400px);min-height:min(50svh,400px);
+  display:flex;align-items:flex-end;color:#fff;overflow:hidden;margin-bottom:.5rem;
+  background:#111;
+}
+.bv-hero-art{
+  position:absolute;inset:0;z-index:1;
+  background-size:cover !important;background-position:center 20% !important;background-repeat:no-repeat !important;
+  background:linear-gradient(155deg,#2a2a2a,#0d0d0d); /* fallback */
+}
+.bv-hero-art img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;}
 .bv-hero::after{
-  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  content:"";position:absolute;inset:0;z-index:1;
   background:linear-gradient(to top,var(--bv-bg) 2%,transparent 55%),linear-gradient(to right,rgba(0,0,0,.65),transparent 70%);
   pointer-events:none;
 }
-.bv-hero-placeholder{position:relative;z-index:1;color:var(--bv-muted);font-size:1rem;padding:2rem 0}
+.bv-hero-in{
+  position:relative;z-index:2;width:100%;max-width:800px;
+  padding:clamp(1.5rem,8vw,4rem) clamp(1rem,4vw,3rem) clamp(1.5rem,5vw,3rem);
+  background:linear-gradient(to top,var(--bv-bg) 10%,transparent 100%);
+}
+.bv-hero-in h1{
+  margin:0 0 .3rem 0;font-size:clamp(1.6rem,6vw,3rem);line-height:1.05;
+  color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.8);text-transform:uppercase;
+}
+.bv-hero-in p{
+  margin:0 0 1rem 0;font-size:clamp(.85rem,2.5vw,1.1rem);font-weight:600;
+  color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.8);
+}
+.bv-tag{
+  display:inline-block;font-size:.72rem;font-weight:700;color:#fff;
+  border:1px solid rgba(255,255,255,.6);border-radius:3px;padding:.1rem .4rem;margin-bottom:.5rem;
+}
+.bv-btn{
+  display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.2rem;border-radius:5px;
+  font-weight:700;font-size:.9rem;margin-right:.5rem;margin-bottom:.4rem;cursor:pointer;border:0;transition:transform .15s,background .2s;
+}
+.bv-btn-primary{background:#fff;color:#111;}
+.bv-btn-primary:hover:not(:disabled){background:#e6e6e6;transform:scale(1.02);}
+.bv-btn-secundario{background:rgba(109,109,110,.75);color:#fff;backdrop-filter:blur(4px);}
+.bv-btn-secundario:hover{background:rgba(109,109,110,.95);transform:scale(1.02);}
+.bv-btn:disabled{opacity:.5;cursor:not-allowed;}
 
-/* ---------- Chips ---------- */
+/* ── 6. Chips ───────────────────────────────────────────────────────────── */
 .bv-chips{
   display:flex;gap:.5rem;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
-  padding:1rem var(--pad-x) 0;scrollbar-width:none;-ms-overflow-style:none;
+  padding:0 var(--pad-x) 1rem;scrollbar-width:none;-ms-overflow-style:none;
+  margin-top:-2rem;position:relative;z-index:10;
 }
 .bv-chips::-webkit-scrollbar{display:none}
 .bv-chip{
-  flex:none;background:var(--bv-surface);color:var(--bv-text);border:1px solid var(--bv-line);border-radius:999px;
-  padding:.4rem .9rem;min-height:40px;font-size:.82rem;font-weight:600;
+  flex:none;background:var(--bv-surface,#222);color:var(--bv-text,#fff);border:1px solid var(--bv-line,#333);
+  border-radius:999px;padding:.4rem .9rem;min-height:40px;font-size:.82rem;font-weight:600;
   transition:background .15s,color .15s,border-color .15s;
 }
-.bv-chip[aria-pressed="true"]{background:var(--bv-accent);border-color:var(--bv-accent);color:#fff}
-@media (hover:hover) and (pointer:fine){.bv-chip:hover{border-color:var(--bv-accent)}}
+.bv-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+@media (hover:hover) and (pointer:fine){.bv-chip:hover{border-color:var(--primary)}}
 
-/* ---------- Fileiras ---------- */
+/* ── 7. Fileiras e Grid ─────────────────────────────────────────────────── */
 .bv-catalogo{padding-bottom:1rem}
-.bv-row{margin:1.4rem 0}
-.bv-row h2{margin:0 0 .6rem;padding:0 var(--pad-x);font-size:clamp(1rem,2.6vw,1.35rem);color:var(--bv-text)}
-.bv-rail{position:relative}
+.bv-row{margin:1.5rem 0;overflow:hidden;}
+.bv-row h2{
+  margin:0 0 .5rem;padding:0 var(--pad-x);font-size:clamp(1.1rem,2.5vw,1.35rem);
+  font-weight:700;color:var(--bv-text,#e5e5e5);text-transform:capitalize;letter-spacing:.02em;
+}
+.bv-rail{position:relative;display:flex;align-items:center;}
+.bv-rail::before,.bv-rail::after{
+  content:"";position:absolute;top:0;bottom:0;width:30px;z-index:2;pointer-events:none;
+}
+.bv-rail::before{left:0;background:linear-gradient(to right,var(--bg,#141414) 0%,transparent 100%);}
+.bv-rail::after{right:0;background:linear-gradient(to left,var(--bg,#141414) 0%,transparent 100%);}
+
 .bv-track{
   display:flex;gap:.6rem;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
-  scroll-snap-type:x proximity;
-  padding:.9rem var(--pad-x);   /* folga vertical p/ o zoom do hover não ser cortado */
-  scroll-padding-left:var(--pad-x);
-  scrollbar-width:none;-ms-overflow-style:none;
+  scroll-snap-type:x proximity;padding:1rem var(--pad-x) 1.5rem;
+  scroll-padding-left:var(--pad-x);scrollbar-width:none;-ms-overflow-style:none;align-items:flex-start;
 }
 .bv-track::-webkit-scrollbar{display:none}
 
-/* ---------- Card ---------- */
-.bv-card{
-  flex:none;width:clamp(120px,28vw,180px);scroll-snap-align:start;
-  background:none;padding:0;text-align:left;color:inherit;border:0;border-radius:6px;
-  transition:transform .2s;
-}
-.bv-card:focus-visible{outline:3px solid var(--bv-accent);outline-offset:2px}
-.bv-card:active{-webkit-transform:scale(.97);transform:scale(.97)}
-.bv-cover{
-  aspect-ratio:2/3;border-radius:6px;position:relative;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:space-between;padding:.7rem;color:#fff;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);background:linear-gradient(155deg,#2b2b2b,#111);
-}
-.bv-cover img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
-.bv-cover::after{
-  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
-  background:linear-gradient(to top,rgba(0,0,0,.78),transparent 55%);pointer-events:none;
-}
-.bv-cover b,.bv-cover small{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.bv-cover b{font-size:clamp(.78rem,2.2vw,1rem);line-height:1.15;overflow-wrap:anywhere}
-.bv-cover small{font-size:.68rem;opacity:.9}
-.bv-cover .bv-badge{
-  position:absolute;top:.4rem;right:.4rem;background:var(--bv-accent);color:#fff;
-  font-size:.6rem;font-weight:800;padding:.1rem .35rem;border-radius:3px;z-index:1;
-}
-@media (hover:hover) and (pointer:fine){
-  .bv-card:hover{-webkit-transform:scale(1.07);transform:scale(1.07);z-index:2}
-}
-
-/* Tablets: cards um pouco maiores */
-@media (min-width:600px) and (max-width:1023px){
-  .bv-card{width:clamp(140px,22vw,190px)}
-}
-/* Desktop / TV */
-@media (min-width:1024px){.bv-card{width:190px}}
-@media (min-width:1600px){
-  .bv-card{width:220px}
-  .bv-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-}
-
-/* ---------- Grid (busca) ---------- */
 .bv-grid{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1rem;
   padding:1rem var(--pad-x);
@@ -472,909 +246,1013 @@ button:disabled,.btn-block:disabled{opacity:.45;cursor:not-allowed;transform:non
 .bv-grid .bv-card{width:auto}
 @media (max-width:360px){.bv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}}
 
-/* ---------- Estados vazios ---------- */
-.bv-empty{padding:3rem 1rem;text-align:center;color:var(--bv-muted)}
-.bv-pdf-row{text-align:center;padding:1rem}
-.bv-pdf-link{font-size:.8rem;font-weight:700;color:var(--bv-accent);background:none;border:0;padding:.7rem;min-height:var(--touch)}
-@media (hover:hover){.bv-pdf-link:hover{text-decoration:underline}}
+.bv-empty{padding:3rem 1rem;text-align:center;color:var(--bv-muted,#a5a5ad);}
 
-/* ---------- Modal de informações ---------- */
-.bv-info-content{max-width:760px;width:95%;padding:1.5rem;background:var(--bv-surface,#222);border-radius:10px}
-.bv-info-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:1.5rem;align-items:start}
-@media (max-width:560px){
-  .bv-info-grid{grid-template-columns:1fr}
-  .bv-info-capa-wrap{max-width:160px;margin:0 auto}
-  .bv-info-content{padding:1.1rem}
+/* ── 8. Card ────────────────────────────────────────────────────────────── */
+.bv-card{
+  flex:none;width:clamp(120px,28vw,180px);scroll-snap-align:start;
+  background:none;padding:0;text-align:left;color:inherit;border:0;border-radius:6px;
+  transition:transform .2s;cursor:pointer;
 }
-.bv-info-capa-wrap{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#111;box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.bv-info-capa-wrap img{width:100%;height:100%;object-fit:cover}
-.bv-info-sem-capa{display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-weight:700;font-size:.9rem;text-align:center;padding:1rem}
-.bv-info-detalhes h2{margin-top:0;font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.2;color:var(--bv-text,#fff);overflow-wrap:anywhere}
-.bv-info-meta{margin:1rem 0;font-size:.9rem;line-height:1.6;color:var(--bv-muted,#a5a5ad)}
-.bv-info-meta strong{color:var(--bv-text,#fff)}
-.bv-info-acoes{margin-top:1.5rem}
+.bv-card:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.bv-card:active{transform:scale(.97)}
+.bv-cover{
+  aspect-ratio:2/3;border-radius:6px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:.7rem;color:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);background:#222;
+}
+.bv-cover img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+.bv-cover::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.4) 40%,transparent 60%);
+  pointer-events:none;
+}
+.bv-cover b{
+  position:relative;z-index:2;font-size:0.85rem !important;font-weight:700;line-height:1.2;
+  margin-bottom:.2rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.bv-cover small{
+  position:relative;z-index:2;display:block;font-size:0.65rem !important;line-height:1.3;
+  color:#b3b3b3;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bv-cover small:first-of-type{color:var(--primary);font-weight:700;}
+.bv-badge{
+  position:absolute;top:.4rem;right:.4rem;z-index:2;background:var(--primary);color:#fff;
+  font-size:.55rem !important;font-weight:800;padding:.15rem .35rem;border-radius:3px;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+@media (hover:hover) and (pointer:fine){
+  .bv-card:hover{transform:scale(1.07);z-index:2}
+}
+@media (min-width:600px) and (max-width:1023px){.bv-card{width:clamp(140px,22vw,190px)}}
+@media (min-width:1024px){.bv-card{width:190px}}
+@media (min-width:1600px){.bv-card{width:220px}}
+
+/* ── 9. Setas do Carrossel ──────────────────────────────────────────────── */
+.bv-arrow{
+  display:none;position:absolute;top:0;bottom:0;width:40px;
+  background:rgba(20,20,20,.7);color:#fff;border:none;font-size:1.5rem;cursor:pointer;z-index:3;
+  transition:background .2s,transform .2s;align-items:center;justify-content:center;
+}
+.bv-arrow:hover{background:rgba(229,9,20,.9);transform:scale(1.1);border-radius:4px;}
+.bv-arrow-left{left:0;}
+.bv-arrow-right{right:0;}
+@media (min-width:900px){
+  .bv-arrow{display:flex;}
+  .bv-rail::before,.bv-rail::after{width:50px;}
+}
+
+/* ── 10. Componentes Legados (Modais, Lightbox, etc) ────────────────────── */
+/* Aqui mantive o que seu amigo já tinha de bom para modais e reservas */
+
+.container{width:100%;max-width:1000px;margin:0 auto;padding:0 clamp(.75rem,3vw,1.5rem) 2rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.1rem;box-shadow:var(--shadow)}
+.form-group{margin-bottom:.9rem}
+select,input[type=search],input[type=text],input[type=password],input[type=email],input[type=number],textarea{
+  width:100%;font:inherit;font-size:max(16px,.95rem);min-height:var(--touch);
+  color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.7rem .8rem;
+}
+.btn-block{transition:transform .1s,background .15s,opacity .15s;min-height:var(--touch);border-radius:6px;font-weight:800;width:100%;padding:1rem;border:none;font-size:.9rem;cursor:pointer;}
+.btn-block:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-outline{background:rgba(128,128,128,.18);border:0;color:var(--text)}
+
+/* Lightbox */
+.lightbox-overlay{display:none;position:fixed;inset:0;z-index:3000;align-items:center;justify-content:center;padding:1rem;}
+.lightbox-overlay.open{display:flex}
+.lightbox-bg{position:absolute;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(6px);}
+.lightbox-img-wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.8rem;max-width:100%;max-height:100%}
+.lightbox-img-wrap img{max-width:min(92vw,640px);max-height:calc(100dvh - 11rem);object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.lightbox-img-title{color:#fff;text-align:center;font-weight:800;font-size:.9rem;max-width:90vw}
+.lightbox-back{position:absolute;z-index:2;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;border:0;border-radius:6px;padding:.8rem 1.6rem;font-weight:800;cursor:pointer;}
+
+/* Modais */
+.modal{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);}
+.modal-content{position:relative;width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:1.3rem;box-shadow:var(--shadow);}
+.modal-content h2{color:var(--primary);font-size:1.05rem;font-weight:900;letter-spacing:.06em;margin:0 2.5rem .9rem 0}
+.modal-close-btn{position:absolute;top:.5rem;right:.5rem;width:var(--touch);height:var(--touch);border-radius:50%;border:0;background:rgba(128,128,128,.25);color:var(--text);font-size:1.5rem;line-height:1;z-index:2;cursor:pointer;}
+
+/* Reserva - regras */
+.reserva-regras-lista{list-style:none;padding:0;display:flex;flex-direction:column;gap:.55rem;margin:0 0 1rem;font-size:.78rem;line-height:1.5;color:var(--text-light)}
+.reserva-regras-lista li{padding:.6rem .75rem;background:var(--bg);border-left:3px solid var(--primary);border-radius:4px}
+.reserva-modal-execuções{display:flex;gap:.6rem;margin-top:1rem}
+.reserva-modal-execuções .btn-block{flex:1}
+@media (max-width:420px){.reserva-modal-execuções{flex-direction:column-reverse}}
+
+/* Reserva - formulário */
+.reserva-livro-metadados{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0 0 1rem}
+.reserva-livro-meta-item{background:var(--bg);border-radius:6px;padding:.5rem .65rem;min-width:0}
+.reserva-livro-meta-item--largo{grid-column:1/-1}
+.reserva-livro-meta-item dt{font-size:.62rem;font-weight:800;letter-spacing:.08em;color:var(--text-light)}
+.reserva-livro-meta-item dd{margin:0;font-size:.85rem;font-weight:700;overflow-wrap:anywhere}
+.reserva-perfil-filtros{border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem .8rem;margin:0 0 .9rem;display:flex;flex-wrap:wrap;gap:.4rem 1.1rem}
+.reserva-pessoas-resultados{display:flex;flex-direction:column;gap:.4rem;margin:.6rem 0;max-height:210px;overflow-y:auto}
+.reserva-pessoa-opcao{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;width:100%;text-align:left;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.65rem .8rem;min-height:var(--touch);transition:border-color .15s,background .15s;cursor:pointer;}
+.reserva-pessoa-opcao:focus-visible{border-color:var(--primary);background:rgba(229,9,20,.1)}
+.reserva-feedback{min-height:1.3em;margin-top:.6rem;font-size:.78rem;font-weight:800;color:var(--primary);text-align:center}
+
+/* Modal de Info */
+.bv-info-content{max-width:760px;width:95%;padding:1.5rem;background:var(--card);border-radius:10px;}
+.bv-info-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:1.5rem;align-items:start;}
+@media (max-width:560px){.bv-info-grid{grid-template-columns:1fr}.bv-info-capa-wrap{max-width:160px;margin:0 auto}}
+.bv-info-capa-wrap{position:relative;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#111;}
+.bv-info-capa-wrap img{width:100%;height:100%;object-fit:cover;}
+.bv-info-detalhes h2{margin-top:0;font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.2;color:var(--text);overflow-wrap:anywhere;padding-right:2rem;}
+.bv-info-meta{margin:1rem 0;font-size:.9rem;line-height:1.6;color:var(--text-light);}
+.bv-info-meta strong{color:var(--text);}
+
+/* PDF Flutuante */
+.bv-pdf-row{position:fixed;bottom:20px;right:20px;z-index:500;margin:0;padding:0;}
+.bv-pdf-link{background:var(--primary);color:#fff;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.5);border:none;cursor:pointer;transition:transform .2s,background .2s;font-size:0;}
+.bv-pdf-link::before{content:"📥";font-size:1.5rem;}
+.bv-pdf-link:hover{background:var(--primary-hover);transform:scale(1.1);}
+
+/* Rodapé */
+.site-footer{text-align:center;margin-top:1rem;padding-bottom:calc(.5rem + var(--sab))!important;}
+.license-link{color:var(--primary);text-decoration:none;font-weight:700;}
 
 /* ==========================================================================
-   Telas / dispositivos
+   BIBVÂNIA ONLINE — REFINAMENTO VISUAL NETFLIX
+   Camada de acabamento: mantém os seletores e funcionalidades existentes.
    ========================================================================== */
-@media (min-width:900px){
-  .book-item{padding:1.8rem}
-  .book-title{font-size:2rem}
-  .book-meta-box{font-size:.95rem;gap:.45rem}
-}
-@media (max-width:360px){
-  .book-header{grid-template-columns:1fr}
-  .book-cover-wrap{max-width:170px;margin:0 auto}
-}
-/* Celular deitado (landscape): barra e hero mais baixos */
-@media (orientation:landscape) and (max-height:480px){
-  #conteudo-principal{padding-top:calc(var(--sat) + var(--bar-h) + .4rem)}
-  .bv-hero{min-height:200px}
-  .bv-nav{padding-top:.4rem;padding-bottom:.4rem}
-  .lightbox-img-wrap img{max-height:calc(100vh - 8rem);max-height:calc(100dvh - 8rem)}
-  .modal-content{padding:1rem}
+
+/* 1. Identidade visual e superfícies */
+:root {
+  --bv-bg: #141414;
+  --bv-surface: #1f1f1f;
+  --bv-surface-hover: #292929;
+  --bv-text: #f5f5f1;
+  --bv-muted: #b3b3b3;
+  --bv-line: rgba(255,255,255,.12);
+  --bv-accent: #e50914;
+  --bv-accent-hover: #f6121d;
+  --bv-glow: 0 12px 32px rgba(0,0,0,.38);
 }
 
-/* ── PWA instalado (standalone / fullscreen / minimal-ui / iOS) ───────── */
-@media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui),(display-mode:window-controls-overlay){
-  html,body{background:var(--bg)}
-  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  input,select,textarea,.book-title,.book-meta-box,.reserva-regras-lista,.bv-info-meta{
-    -webkit-user-select:text;user-select:text;
-  }
-  .accessibility-bar{top:calc(var(--sat) + .4rem)}
+[data-theme="dark"] {
+  --bg: #141414;
+  --card: #1f1f1f;
+  --card-bg: #1f1f1f;
+  --text: #f5f5f1;
+  --text-light: #b3b3b3;
+  --border: #333;
 }
 
-/* ── Preferências do sistema ──────────────────────────────────────────── */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.01ms!important;animation-iteration-count:1!important;
-    transition-duration:.01ms!important;scroll-behavior:auto!important;
-  }
-}
-@media (prefers-contrast:more){
-  :root{--border:#777}
-  .book-item,.card,.modal-content{border-width:2px}
-}
-@media (forced-colors:active){
-  .bv-chip[aria-pressed="true"],.btn-primary{border:2px solid ButtonText;forced-color-adjust:none}
-  :focus-visible{outline:3px solid Highlight}
-}
-@media print{
-  .accessibility-bar,.carrossel-btn-lateral,#acervo-nav-wrapper,.modal,.lightbox-overlay,.bv-nav,.skip-link{display:none!important}
-  body{background:#fff;color:#000}
-  #conteudo-principal{padding-top:0}
+/* 2. Fundo geral com aparência de catálogo */
+html,
+body {
+  background: #141414;
 }
 
-/* ---------- Ajuste Fino do Hero (Estilo Protótipo) ---------- */
+body {
+  color: #f5f5f1;
+  letter-spacing: .005em;
+}
+
+#conteudo-principal {
+  padding-top: 0 !important;
+}
+
+/* 3. Navegação: logo | busca | tema */
+.bv-nav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 62px;
+  padding: 10px clamp(12px, 3vw, 42px) !important;
+  background: rgba(20,20,20,.96) !important;
+  border-bottom: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.18);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+a.bv-logo {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  color: #e50914 !important;
+  font-size: clamp(1rem, 2.3vw, 1.45rem) !important;
+  font-weight: 950 !important;
+  letter-spacing: .045em !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transition: color .2s ease, transform .2s ease;
+}
+
+a.bv-logo:hover {
+  color: #ff2631 !important;
+  transform: scale(1.025);
+}
+
+.bv-nav .bv-search {
+  display: flex !important;
+  flex: 1 1 420px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 520px !important;
+  height: 40px !important;
+  align-items: center !important;
+  gap: 8px;
+  margin: 0 auto !important;
+  padding: 0 12px !important;
+  overflow: hidden !important;
+  background: #252525 !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 7px !important;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.bv-nav .bv-search:focus-within {
+  background: #202020 !important;
+  border-color: rgba(229,9,20,.8) !important;
+  box-shadow: 0 0 0 3px rgba(229,9,20,.13);
+}
+
+.bv-nav .bv-search span[aria-hidden="true"] {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  margin: 0 !important;
+  color: #aaa !important;
+  font-size: .95rem !important;
+}
+
+.bv-nav .bv-search input {
+  display: block !important;
+  flex: 1 1 0% !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #fff !important;
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.bv-nav .bv-search input::placeholder {
+  color: #999 !important;
+  opacity: 1;
+}
+
+.bv-nav .bv-icon-btn {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #fff !important;
+  background: #252525 !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 7px !important;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.bv-nav .bv-icon-btn:hover {
+  background: #333 !important;
+  border-color: #666 !important;
+  transform: translateY(-1px);
+}
+
+/* 4. Hero: imagem em destaque e degradê cinematográfico */
 .bv-hero {
-    position: relative;
-    min-height: auto; /* Remove o tamanho fixo gigante */
-    padding: 0; /* Tira o padding antigo */
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-    color: #fff;
-    margin-bottom: 0.5rem;
-    background: #111; /* Fundo base */
+  min-height: clamp(330px, 58vw, 570px) !important;
+  margin: 0 0 1rem !important;
+  isolation: isolate;
+  background: #111 !important;
 }
 
 .bv-hero-art {
-    position: absolute;
-    inset: 0;
-    /* O degradê para a cor do fundo da página, igual ao protótipo */
-    background: linear-gradient(to top, var(--bg) 2%, transparent 55%), 
-                linear-gradient(to right, rgba(0,0,0,0.65), transparent 70%);
-    background-size: cover;
-    background-position: center 20%;
-    z-index: 1;
+  transform: scale(1.01);
+}
+
+.bv-hero-art img {
+  filter: saturate(.92) contrast(1.04);
+  transition: transform 7s ease;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .bv-hero:hover .bv-hero-art img {
+    transform: scale(1.035);
+  }
+}
+
+.bv-hero::after {
+  background:
+    linear-gradient(0deg, #141414 0%, rgba(20,20,20,.82) 13%, transparent 62%),
+    linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.28) 48%, transparent 82%) !important;
 }
 
 .bv-hero-in {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    padding: clamp(1.5rem, 8vw, 4rem) clamp(1rem, 4vw, 3rem) clamp(1.5rem, 5vw, 3rem);
-    max-width: 800px;
-    /* Cria a transição suave para a fileira de baixo */
-    background: linear-gradient(to top, var(--bg) 10%, transparent 100%);
+  max-width: 850px !important;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3.5rem) 2rem !important;
 }
 
 .bv-hero-in h1 {
-    margin: 0 0 0.3rem 0;
-    font-size: clamp(1.6rem, 6vw, 3rem);
-    line-height: 1.05;
-    color: #fff;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
-    text-transform: uppercase;
+  max-width: 760px;
+  font-size: clamp(1.8rem, 5.2vw, 3.6rem) !important;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.04 !important;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 .bv-hero-in p {
-    margin: 0 0 1rem 0;
-    font-size: clamp(0.85rem, 2.5vw, 1.1rem);
-    font-weight: 600;
-    color: rgba(255,255,255,0.85);
-    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  font-size: clamp(.82rem, 1.6vw, 1rem) !important;
+  color: rgba(255,255,255,.82) !important;
 }
 
-/* Botões do Hero */
+/* 5. Botões com acabamento mais próximo da Netflix */
 .bv-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.6rem 1.2rem;
-    border-radius: 5px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    margin-right: 0.5rem;
-    margin-bottom: 0.4rem;
-    cursor: pointer;
-    border: 0;
-    transition: transform 0.15s, background 0.2s;
+  min-height: 42px;
+  padding: .68rem 1.15rem !important;
+  border-radius: 5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em;
+  transition: transform .18s ease, background .18s ease, filter .18s ease;
+}
+
+.bv-btn:active {
+  transform: scale(.97);
 }
 
 .bv-btn-primary {
-    background: #fff;
-    color: #111;
-}
-
-.bv-btn-primary:hover:not(:disabled) {
-    background: #e6e6e6;
-    transform: scale(1.02);
+  color: #111 !important;
+  background: #f5f5f1 !important;
 }
 
 .bv-btn-secundario {
-    background: rgba(109,109,110,0.75);
-    color: #fff;
-    backdrop-filter: blur(4px);
+  color: #fff !important;
+  background: rgba(109,109,110,.78) !important;
 }
 
-.bv-btn-secundario:hover {
-    background: rgba(109,109,110,0.95);
-    transform: scale(1.02);
-}
-
-.bv-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Ajuste dos chips para não colarem no hero */
+/* 6. Filtros/chips */
 .bv-chips {
-    margin-top: -2rem; /* Sobe um pouco os chips para sobrepor a base do hero */
-    position: relative;
-    z-index: 5;
-    padding-top: 0;
-}
-.bv-hero {
-    position: relative;
-    min-height: 300px; /* Garante que o Hero tenha altura no celular */
-    /* ... restante igual */
-}
-/* ---------- Ajuste do Nav no Mobile ---------- */
-@media (max-width: 600px) {
-    .bv-nav {
-        flex-wrap: wrap; /* Permite quebrar linha */
-        padding: 0.6rem 1rem;
-        gap: 0.5rem;
-    }
-    
-    .bv-search {
-        flex: 1 1 100%; /* Ocupa a linha inteira */
-        order: 3; /* Vai para a linha de baixo */
-        margin-left: 0;
-    }
-    
-    .bv-logo {
-        font-size: 1.1rem; /* Logo um pouco menor */
-    }
-    
-    .bv-icon-btn {
-        width: 36px;
-        height: 36px;
-    }
-    
-    /* Ajuste para o input não ser esmagado */
-    .bv-search input {
-        padding: 0.6rem 0.3rem;
-        font-size: 0.85rem;
-    }
-}
-/* Força a imagem do Hero a cobrir o fundo */
-.bv-hero-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 20%;
-    display: block;
+  gap: .55rem !important;
+  margin-top: -1rem !important;
+  padding-bottom: 1.2rem !important;
 }
 
-/* A imagem do Card já está coberta pelo CSS antigo, mas vamos garantir */
-.bv-cover img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 0; /* Fica atrás do texto */
-}
-/* Força a imagem do Hero a preencher toda a tela */
-.bv-hero-art {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background-size: cover !important;
-    background-position: center 20% !important;
-    background-repeat: no-repeat !important;
-}
-.bv-hero-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 20%;
-}
-/* Conserta o corte dos cards */
-.bv-row {
-    margin: 1.5rem 0;
-    overflow: hidden; /* Impede que a sombra vaze */
+.bv-chip {
+  min-height: 38px !important;
+  padding: .42rem 1rem !important;
+  color: #e5e5e5 !important;
+  background: #242424 !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 999px !important;
+  font-size: .78rem !important;
+  font-weight: 750 !important;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
 }
 
-.bv-track {
-    display: flex;
-    gap: 0.6rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding: 1rem clamp(1rem, 4vw, 3rem) 1.5rem; /* Mais espaço em cima e embaixo */
-    scrollbar-width: none;
-    align-items: flex-start; /* Alinha o topo das capas */
+.bv-chip[aria-pressed="true"] {
+  color: #fff !important;
+  background: #e50914 !important;
+  border-color: #e50914 !important;
 }
 
-.bv-card {
-    flex: none;
-    width: clamp(130px, 22vw, 180px); /* Tamanho fixo e bonito */
-    scroll-snap-align: start;
-    background: none;
-    padding: 0;
-    border: 0;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.bv-cover {
-    position: relative;
-    aspect-ratio: 2 / 3;
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #222;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-}
-
-.bv-cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-/* Corrige o título "Disponíveis agora" que está esmagado */
-.bv-row h2 {
-    margin: 0 0 0.5rem;
-    padding: 0 clamp(1rem, 4vw, 3rem);
-    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
-    font-weight: 800;
-    color: var(--text);
-}
-/* Corrige as capas das fileiras */
-.bv-track {
-    display: flex;
-    gap: 0.6rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding: 1rem clamp(1rem, 4vw, 3rem) 2rem; 
-    scrollbar-width: none;
-    align-items: flex-start;
-}
-
-.bv-card {
-    flex: none;
-    width: clamp(130px, 22vw, 180px);
-    scroll-snap-align: start;
-    background: none;
-    padding: 0;
-    border: 0;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.bv-cover {
-    position: relative;
-    aspect-ratio: 2 / 3;
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #222;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-}
-
-/* O SEGREDO PARA A IMAGEM NÃO CORTAR: */
-.bv-cover img {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    z-index: 0;
-}
-
-/* Garante que o texto fique acima da imagem */
-.bv-cover b, 
-.bv-cover small, 
-.bv-cover .bv-badge {
-    position: relative;
-    z-index: 1;
-}
-/* ---------- Ajuste do Topo (Nav) no Mobile ---------- */
-@media (max-width: 600px) {
-    .bv-nav {
-        display: grid;
-        grid-template-columns: 1fr auto auto;
-        gap: 0.5rem;
-        align-items: center;
-        padding: 0.6rem 1rem 0.8rem;
-    }
-
-    .bv-logo {
-        grid-column: 1 / 2;
-        font-size: 1.1rem;
-    }
-
-    .bv-icon-btn {
-        grid-column: 3 / 4;
-        width: 36px;
-        height: 36px;
-    }
-
-    .bv-search {
-        grid-column: 1 / -1; /* Ocupa a linha toda */
-        width: 100%;
-        margin-left: 0;
-        flex: none;
-    }
-    
-    /* Ajuste para a barra de acessibilidade não atrapalhar */
-    .accessibility-bar {
-        position: relative; /* Tira o 'fixed' para não sobrepor */
-        top: 0;
-        margin: 0.5rem auto;
-        transform: none; /* Tira o translateX que centralizava */
-        left: auto;
-    }
-}
-.skip-link {
-    position: absolute;
-    left: -9999px;
-    top: auto;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    z-index: -999;
-}
-
-.skip-link:focus {
-    position: fixed;
-    left: 1rem;
-    top: 1rem;
-    width: auto;
-    height: auto;
-    z-index: 99999;
-    background: #2563eb;
-    color: #fff;
-    padding: .5rem 1rem;
-    border-radius: 6px;
-}
-/* =========================================================
-   LIMPEZA VISUAL: Deixar igual ao protótipo (Mobile)
-   ========================================================= */
-
-/* 1. Esconde a barra de acessibilidade no celular (igual ao protótipo) */
-@media (max-width: 768px) {
-    .accessibility-bar {
-        display: none !important;
-    }
-    
-    /* 2. Esconde o botão de "Pular para o conteúdo" a menos que use teclado */
-    .skip-link {
-        position: absolute;
-        left: -9999px;
-    }
-    .skip-link:focus {
-        position: fixed;
-        left: 1rem;
-        top: 1rem;
-        z-index: 9999;
-        display: block;
-    }
-}
-
-/* 3. Ajusta o Topo (Nav) para ficar idêntico ao protótipo */
-.bv-nav {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.7rem 1rem;
-    background: #141414; /* Fundo escuro chapado */
-    border-bottom: none;
-    margin-bottom: 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-/* Logo */
-.bv-logo {
-    font-size: 1.2rem;
-    color: #e50914;
-    flex-shrink: 0;
-}
-
-/* Barra de busca (ocupa o espaço do meio) */
-.bv-search {
-    flex: 1 1 auto;
-    margin-left: 0.5rem;
-    margin-right: 0.5rem;
-    background: #222;
-    border: 1px solid #333;
-    border-radius: 6px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    padding: 0 0.5rem;
-}
-
-.bv-search input {
-    font-size: 0.85rem;
-    padding: 0.4rem;
-}
-
-/* Botão da direita (PDF/Lua) */
-.bv-icon-btn {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-    background: #222;
-    border: 1px solid #333;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* 4. Ajuste Fino do Hero para ocupar a tela igual ao protótipo */
-.bv-hero {
-    min-height: 60vh; /* Altura generosa */
-    margin-top: 0;
-}
-
-.bv-hero-in {
-    padding: 2rem 1rem;
-    background: linear-gradient(to top, #141414 10%, transparent 100%);
-}
-
-.bv-hero-in h1 {
-    font-size: 2.2rem;
-    margin-bottom: 0.2rem;
-}
-
-/* 5. Ajuste dos Chips para não colarem no Hero */
-.bv-chips {
-    margin-top: -1.5rem;
-    padding: 0 1rem 1rem;
-    position: relative;
-    z-index: 10;
-}
-
-/* 6. Ajuste do Título das Fileiras */
-.bv-row h2 {
-    font-size: 1.1rem;
-    padding: 0 1rem;
-    margin-bottom: 0.8rem;
-    color: #fff;
-}
-
-/* 7. Cards */
-.bv-track {
-    padding: 0 1rem 1.5rem;
-}
-
-.bv-card {
-    width: 120px; /* Tamanho fixo igual ao protótipo no mobile */
-}
-/* =========================================================
-   POLIMENTO FINAL DO TOPO (Nav) - Igual ao Protótipo
-   ========================================================= */
-
-/* 1. Esconde a bolinha azul do Skip Link de vez no mobile */
-@media (max-width: 768px) {
-    .skip-link {
-        display: none !important;
-    }
-}
-
-/* =========================================================
-   TOPO DEFINITIVO (Nav) - Logo Esq, Input Centro, Botão Dir
-   ========================================================= */
-
-.bv-nav {
-    display: grid;
-    grid-template-columns: auto 1fr auto; /* 3 colunas: Logo | Input | Botão */
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    background: #141414;
-    border-bottom: 1px solid #222;
-    margin: 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-/* 1. Logo (Esquerda) */
-.bv-logo {
-    font-size: 1.2rem;
-    color: #e50914;
-    font-weight: 900;
-    letter-spacing: 0.05em;
-    white-space: nowrap;
-    margin: 0;
-    padding: 0;
-    line-height: 1;
-}
-
-/* 2. Input (Centro) */
-.bv-search {
-    display: flex;
-    align-items: center;
-    background: #222;
-    border: 1px solid #333;
-    border-radius: 6px;
-    height: 36px;
-    padding: 0 10px;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.bv-search span[aria-hidden="true"] {
-    font-size: 0.9rem;
-    color: #888;
-    margin-right: 6px;
-    line-height: 1;
-}
-
-.bv-search input {
-    flex: 1;
-    background: transparent !important;
-    border: none !important;
+@media (hover:hover) and (pointer:fine) {
+  .bv-chip:hover {
     color: #fff !important;
-    font-size: 0.85rem;
-    padding: 0 !important;
-    margin: 0 !important;
-    outline: none;
-    box-shadow: none !important;
-    height: 100%;
+    background: #383838 !important;
+    border-color: #666 !important;
+    transform: translateY(-1px);
+  }
 }
 
-.bv-search input::placeholder {
-    color: #888 !important;
-    opacity: 1;
+/* 7. Fileiras: títulos, espaçamento e trilhos */
+.bv-catalogo {
+  padding-bottom: 2rem !important;
 }
 
-/* 3. Botão (Direita) */
-.bv-icon-btn {
-    width: 36px;
-    height: 36px;
-    background: #222;
-    border: 1px solid #333;
-    border-radius: 6px;
-    font-size: 1.1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
+.bv-row {
+  margin: 1.35rem 0 1.8rem !important;
+  overflow: visible !important;
 }
 
-.bv-icon-btn:hover {
-    border-color: #e50914;
-}
-
-/* ---------- NAV: logo à esquerda · busca no meio · tema à direita ---------- */
-.bv-nav{
-  display:flex !important;
-  flex-wrap:nowrap !important;          /* tudo na mesma linha */
-  align-items:center;
-  gap:.5rem;
-  padding:.6rem clamp(.75rem,4vw,3rem);
-}
-
-.bv-logo{
-  order:1;
-  flex:none;
-  margin:0;
-  font-size:clamp(.95rem,4.2vw,1.5rem);
-  white-space:nowrap;
-}
-
-.bv-search{
-  order:2;
-  flex:1 1 0 !important;                /* ocupa o espaço do meio */
-  min-width:0;
-  max-width:none !important;
-  margin:0 !important;                  /* tira o margin-left:auto */
-  height:40px;
-}
-.bv-search input{
-  min-height:0 !important;
-  height:100%;
-  padding:0 .3rem !important;
-  font-size:16px;                       /* evita zoom no iPhone */
-}
-
-/* botão de tema: quadrado, sempre à direita */
-.bv-nav > button,
-.bv-nav .bv-icon-btn{
-  order:3;
-  flex:none !important;
-  width:40px !important;
-  min-width:40px !important;
-  max-width:40px !important;
-  height:40px !important;
-  min-height:0 !important;
-  margin:0 !important;
-  padding:0 !important;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-/* telas bem estreitas: encolhe só a logo e a busca */
-@media (max-width:360px){
-  .bv-logo{font-size:.9rem}
-  .bv-search{padding:0 .4rem}
-}
-/* Botão de PDF flutuante no canto inferior direito */
-.bv-pdf-row {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 500;
-    padding: 0;
-    margin: 0;
-}
-
-.bv-pdf-link {
-    background: var(--bv-accent, #e50914);
-    color: #fff;
-    border-radius: 50%;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    font-size: 1.5rem;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform 0.2s, background 0.2s;
-}
-
-.bv-pdf-link:hover {
-    background: #f6121d;
-    transform: scale(1.1);
-}
-
-/* Esconde o texto "BAIXAR ACERVO COMPLETO", deixando só o ícone */
-.bv-pdf-link {
-    font-size: 0; /* Esconde o texto */
-}
-.bv-pdf-link::before {
-    content: "📥"; /* Coloca o ícone */
-    font-size: 1.5rem;
-}
-
-/* =========================================================
-   AJUSTE FINO DOS CARDS (Tipografia mais elegante)
-   ========================================================= */
-
-/* 1. O container da capa */
-.bv-cover {
-    position: relative;
-    aspect-ratio: 2/3;
-    width: 100%;
-    border-radius: 6px;
-    overflow: hidden;
-    background: #222;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-}
-
-/* O degradê escuro na base da imagem para o texto ficar legível */
-.bv-cover::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 40%, transparent 60%);
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* 2. O Título do Livro (Nome) */
-.bv-cover b {
-    position: absolute;
-    bottom: 2.4rem; /* Fica acima do autor */
-    left: 0.6rem;
-    right: 0.6rem;
-    z-index: 2;
-    font-size: 0.85rem !important; /* Tamanho menor, não grita */
-    font-weight: 700;
-    line-height: 1.2;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    /* Limita a 2 linhas com reticências (...) se o nome for gigante */
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-transform: none; /* Tira o CAIXA ALTA forçado, se houver */
-}
-
-/* 3. O Autor e a Classificação */
-.bv-cover small {
-    position: absolute;
-    bottom: 0.6rem;
-    left: 0.6rem;
-    right: 0.6rem;
-    z-index: 2;
-    font-size: 0.65rem !important; /* Bem discreto */
-    font-weight: 600;
-    color: #ccc; /* Cinza claro em vez de branco puro */
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    /* Limita a 1 linha */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-transform: none;
-}
-
-/* Ajuste específico para quando for o nome do autor (segundo small) */
-.bv-cover small:last-of-type {
-    bottom: 0.4rem;
-    color: #aaa;
-    font-weight: 500;
-}
-
-/* 4. A Tag "INDISPONÍVEL" ou Classificação no canto */
-.bv-badge {
-    position: absolute;
-    top: 0.4rem;
-    right: 0.4rem;
-    z-index: 2;
-    background: #e50914;
-    color: #fff;
-    font-size: 0.55rem !important;
-    font-weight: 800;
-    padding: 0.15rem 0.35rem;
-    border-radius: 3px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* Força o Hero a aparecer e define a altura correta */
-.bv-hero {
-    display: flex !important;
-    min-height: 50vh !important; /* Ocupa metade da tela no celular */
-    position: relative;
-    overflow: hidden;
-    margin-bottom: 0.5rem;
-}
-/* Ajuste de tamanho e espaçamento dos cards */
-.bv-track {
-    gap: 0.8rem !important; /* Mais espaço entre os livros */
-    padding: 0.5rem 1rem 1.5rem !important;
-}
-
-.bv-card {
-    width: clamp(110px, 32vw, 150px) !important; /* Mais estreito e alto */
-    transition: transform 0.2s ease, z-index 0.2s;
-}
-
-.bv-cover {
-    aspect-ratio: 2/3 !important; /* Proporção exata de capa de livro */
-}
-/* Título das fileiras mais elegante */
 .bv-row h2 {
-    font-size: 1rem !important; /* Menor */
-    font-weight: 700 !important; /* Menos grosso */
-    color: #e5e5e5 !important;
-    text-transform: capitalize !important; /* Primeira letra maiúscula, resto minúsculo */
-    letter-spacing: 0.02em;
-    margin-bottom: 0.5rem !important;
-    padding: 0 1rem !important;
+  padding: 0 clamp(1rem, 4vw, 3rem) !important;
+  margin-bottom: .45rem !important;
+  color: #e5e5e5 !important;
+  font-size: clamp(1.05rem, 2vw, 1.3rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.015em !important;
+  text-transform: none !important;
 }
-/* ---------------------------------------------------------
-   Setas e Degradê do Carrossel (Estilo Netflix)
-   --------------------------------------------------------- */
 
 .bv-rail {
-    position: relative;
-    display: flex;
-    align-items: center;
+  overflow: visible;
 }
 
-/* Degradê nas bordas para indicar que há mais livros (funciona no celular) */
+.bv-track {
+  gap: clamp(.55rem, 1.1vw, .9rem) !important;
+  padding: .8rem clamp(1rem, 4vw, 3rem) 1.4rem !important;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory !important;
+}
+
 .bv-rail::before,
 .bv-rail::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 30px;
-    z-index: 2;
-    pointer-events: none;
-}
-.bv-rail::before {
-    left: 0;
-    background: linear-gradient(to right, var(--bg, #141414) 0%, transparent 100%);
-}
-.bv-rail::after {
-    right: 0;
-    background: linear-gradient(to left, var(--bg, #141414) 0%, transparent 100%);
+  width: 22px !important;
+  opacity: .55;
 }
 
-/* As setas (escondidas por padrão no celular) */
+/* 8. Capas: proporção, sombra e movimento */
+.bv-card {
+  width: clamp(118px, 17vw, 190px) !important;
+  border-radius: 7px !important;
+  scroll-snap-align: start;
+  transform-origin: center center;
+  transition: transform .22s ease, filter .22s ease;
+}
+
+.bv-cover {
+  aspect-ratio: 2 / 3 !important;
+  padding: .65rem !important;
+  border-radius: 7px !important;
+  background: #252525 !important;
+  box-shadow: 0 5px 16px rgba(0,0,0,.38) !important;
+  isolation: isolate;
+  transition: box-shadow .22s ease, border-radius .22s ease;
+}
+
+.bv-cover img {
+  transition: transform .35s ease, filter .25s ease;
+}
+
+.bv-cover::after {
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,.94) 0%,
+    rgba(0,0,0,.62) 27%,
+    rgba(0,0,0,.12) 65%,
+    transparent 100%
+  ) !important;
+}
+
+.bv-cover b {
+  font-size: clamp(.72rem, 1vw, .9rem) !important;
+  line-height: 1.18 !important;
+  font-weight: 850 !important;
+  letter-spacing: -.01em;
+}
+
+.bv-cover small {
+  font-size: .64rem !important;
+  color: rgba(255,255,255,.78) !important;
+}
+
+.bv-cover small:first-of-type {
+  color: #ff5961 !important;
+}
+
+.bv-badge {
+  padding: .22rem .4rem !important;
+  border-radius: 3px !important;
+  font-size: .55rem !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .bv-card:hover {
+    z-index: 5;
+    transform: scale(1.055) translateY(-3px) !important;
+    filter: brightness(1.08);
+  }
+
+  .bv-card:hover .bv-cover {
+    box-shadow: 0 12px 28px rgba(0,0,0,.62) !important;
+  }
+
+  .bv-card:hover .bv-cover img {
+    transform: scale(1.045);
+  }
+}
+
+/* 9. Setas dos carrosséis */
 .bv-arrow {
-    display: none; /* Esconde no mobile */
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 40px;
-    background: rgba(20, 20, 20, 0.7);
-    color: #fff;
-    border: none;
-    font-size: 1.5rem;
-    cursor: pointer;
-    z-index: 3;
-    transition: background 0.2s, transform 0.2s;
-    align-items: center;
-    justify-content: center;
+  width: 42px !important;
+  color: #fff !important;
+  background: rgba(15,15,15,.76) !important;
+  border: 1px solid rgba(255,255,255,.1) !important;
+  backdrop-filter: blur(5px);
+  opacity: .82;
+  transition: opacity .2s ease, background .2s ease, transform .2s ease;
 }
 
 .bv-arrow:hover {
-    background: rgba(229, 9, 20, 0.9); /* Vermelho Netflix */
-    transform: scale(1.1);
-    border-radius: 4px;
+  opacity: 1;
+  background: rgba(229,9,20,.92) !important;
 }
 
-.bv-arrow-left { left: 0; }
-.bv-arrow-right { right: 0; }
-
-/* Mostra as setas apenas em telas maiores (PC/Notebook com mouse) */
-@media (min-width: 900px) {
-    .bv-arrow { 
-        display: flex; 
-    }
-    /* Deixa o degradê um pouco mais fraco no PC, já que tem as setas */
-    .bv-rail::before, .bv-rail::after {
-        width: 50px;
-    }
+/* 10. Modais e janelas */
+.modal {
+  background: rgba(0,0,0,.82) !important;
+  backdrop-filter: blur(7px);
 }
+
+.modal-content,
+.bv-info-content {
+  color: #f5f5f1 !important;
+  background: #202020 !important;
+  border: 1px solid #383838 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.65) !important;
+}
+
+.modal-content h2 {
+  color: #ff2934 !important;
+}
+
+.modal-close-btn {
+  color: #fff !important;
+  background: #353535 !important;
+}
+
+.reserva-livro-meta-item,
+.reserva-pessoa-opcao {
+  color: #f5f5f1 !important;
+  background: #292929 !important;
+  border-color: #414141 !important;
+}
+
+/* 11. Campos e botões gerais */
+input,
+select,
+textarea {
+  accent-color: #e50914;
+}
+
+.btn-primary,
+.btn-block.btn-primary {
+  color: #fff !important;
+  background: #e50914 !important;
+  transition: background .2s ease, transform .15s ease;
+}
+
+.btn-primary:hover,
+.btn-block.btn-primary:hover {
+  background: #f6121d !important;
+}
+
+.bv-pdf-link {
+  width: 54px !important;
+  height: 54px !important;
+  background: #e50914 !important;
+  box-shadow: 0 7px 22px rgba(0,0,0,.5) !important;
+}
+
+.bv-pdf-link:hover {
+  background: #f6121d !important;
+}
+
+/* 12. Barra de rolagem discreta */
+* {
+  scrollbar-color: #555 #181818;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #181818;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #505050;
+  border: 2px solid #181818;
+  border-radius: 20px;
+}
+
+/* 13. Ajustes para celular */
+@media (max-width: 600px) {
+  .bv-nav {
+    min-height: 58px;
+    gap: 7px !important;
+    padding: 9px 10px !important;
+  }
+
+  a.bv-logo {
+    font-size: .98rem !important;
+    letter-spacing: .025em !important;
+  }
+
+  .bv-nav .bv-search {
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    max-width: none !important;
+    height: 38px !important;
+    padding: 0 8px !important;
+  }
+
+  .bv-nav .bv-search input {
+    font-size: 14px !important;
+  }
+
+  .bv-nav .bv-icon-btn {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+  }
+
+  .bv-hero {
+    min-height: 390px !important;
+    min-height: 58svh !important;
+    max-height: 520px;
+  }
+
+  .bv-hero-in {
+    padding: 1.5rem 1rem 1.6rem !important;
+  }
+
+  .bv-hero-in h1 {
+    font-size: clamp(1.7rem, 8vw, 2.5rem) !important;
+  }
+
+  .bv-chips {
+    margin-top: -.4rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .bv-row {
+    margin: 1.1rem 0 1.5rem !important;
+  }
+
+  .bv-row h2 {
+    padding: 0 1rem !important;
+    font-size: 1rem !important;
+  }
+
+  .bv-track {
+    gap: .65rem !important;
+    padding: .7rem 1rem 1.2rem !important;
+  }
+
+  .bv-card {
+    width: clamp(112px, 31vw, 145px) !important;
+  }
+
+  .bv-arrow {
+    display: none !important;
+  }
+
+  .bv-rail::before,
+  .bv-rail::after {
+    display: none;
+  }
+}
+
+/* Celulares muito estreitos: preserva espaço real para digitar */
+@media (max-width: 360px) {
+  .bv-nav {
+    gap: 6px !important;
+    padding-inline: 8px !important;
+  }
+
+  a.bv-logo {
+    font-size: .88rem !important;
+  }
+
+  .bv-nav .bv-search {
+    padding-inline: 6px !important;
+  }
+
+  .bv-nav .bv-search span[aria-hidden="true"] {
+    font-size: .8rem !important;
+  }
+
+  .bv-nav .bv-search input {
+    font-size: 12px !important;
+  }
+}
+
+/* 14. Respeita usuários que preferem menos animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ==========================================================================
+   AJUSTE FINAL — LOGO E BUSCA OCUPAM A LARGURA DISPONÍVEL
+   Colocar esta camada por último para vencer regras anteriores.
+   ========================================================================== */
+
+.bv-nav {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Nome: compacto, sem roubar espaço do campo de pesquisa */
+.bv-nav > a.bv-logo {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  font-size: clamp(.88rem, 2vw, 1.2rem) !important;
+  letter-spacing: .025em !important;
+  white-space: nowrap !important;
+}
+
+/* Busca: ocupa TODO o espaço livre entre a logo e o botão */
+.bv-nav > .bv-search {
+  display: flex !important;
+  flex: 1 1 0% !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* O input também precisa poder encolher sem desaparecer */
+.bv-nav > .bv-search input#buscaLivros {
+  display: block !important;
+  flex: 1 1 0% !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  font-size: 14px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Botão do tema mantém tamanho fixo */
+.bv-nav > button.bv-icon-btn {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 600px) {
+  .bv-nav {
+    gap: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .bv-nav > a.bv-logo {
+    font-size: .92rem !important;
+  }
+
+  .bv-nav > .bv-search {
+    height: 40px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .bv-nav > .bv-search input#buscaLivros {
+    font-size: 13px !important;
+  }
+
+  .bv-nav > button.bv-icon-btn {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .bv-nav {
+    gap: 6px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .bv-nav > a.bv-logo {
+    font-size: .84rem !important;
+  }
+
+  .bv-nav > .bv-search {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+
+  .bv-nav > .bv-search input#buscaLivros {
+    font-size: 12px !important;
+  }
+}
+
+/* ==========================================================================
+   CORREÇÃO DEFINITIVA DO HEADER — GRID
+   Evita que a busca seja comprimida pelo flex ou por larguras herdadas.
+   ========================================================================== */
+
+.bv-nav {
+  display: grid !important;
+  grid-template-columns: max-content minmax(0, 1fr) 40px !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  column-gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.bv-nav > a.bv-logo {
+  grid-column: 1 !important;
+  justify-self: start !important;
+  min-width: max-content !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+.bv-nav > .bv-search {
+  grid-column: 2 !important;
+  justify-self: stretch !important;
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: none !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.bv-nav > .bv-search input#buscaLivros {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+.bv-nav > button.bv-icon-btn {
+  grid-column: 3 !important;
+  justify-self: end !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 600px) {
+  .bv-nav {
+    grid-template-columns: max-content minmax(0, 1fr) 38px !important;
+    column-gap: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .bv-nav > .bv-search {
+    height: 38px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .bv-nav > .bv-search input#buscaLivros {
+    font-size: 13px !important;
+  }
+
+  .bv-nav > button.bv-icon-btn {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .bv-nav {
+    grid-template-columns: max-content minmax(0, 1fr) 36px !important;
+    column-gap: 6px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .bv-nav > a.bv-logo {
+    font-size: .82rem !important;
+  }
+
+  .bv-nav > button.bv-icon-btn {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+  }
+}
+
+
+
+
+/* =========================================================
+   CORREÇÃO DE TEXTO NOS MODAIS (Forçando modo escuro)
+   ========================================================= */
+
+/* Força as variáveis de texto claro dentro dos modais */
+.modal, 
+.modal-content,
+.bv-info-content {
+    --text: #f5f5f1 !important;
+    --text-light: #b3b3b3 !important;
+    --card: #202020 !important;
+    --bg: #141414 !important;
+    --border: #383838 !important;
+    color: #f5f5f1 !important;
+}
+
+/* Garante que os títulos e textos fiquem claros */
+.modal-content h2,
+.bv-info-detalhes h2 {
+    color: #e50914 !important; /* Vermelho Netflix nos títulos */
+}
+
+.modal-content p,
+.modal-content span,
+.modal-content div,
+.bv-info-meta,
+.bv-info-meta strong {
+    color: #f5f5f1 !important;
+}
+
+/* Garante que os inputs dentro dos modais também fiquem escuros */
+.modal-content input,
+.modal-content select {
+    background: #292929 !important;
+    color: #f5f5f1 !important;
+    border-color: #414141 !important;
+}
+
+/* Garante que as regras de reserva fiquem legíveis */
+.reserva-regras-lista,
+.reserva-regras-lista li {
+    color: #f5f5f1 !important;
+}
+
+/* Modal de informações */
+.bv-info-content {
+    background: #202020 !important;
+}
+.bv-info-meta strong {
+    color: #fff !important;
+}
+
+/* =========================================================
+   CORREÇÃO DO RODAPÉ (Forçando modo escuro)
+   ========================================================= */
+
+.site-footer {
+    background: #141414 !important; /* Fundo escuro */
+    border-top: 1px solid #333 !important; /* Borda sutil */
+    color: #b3b3b3 !important; /* Texto cinza claro */
+}
+
+.site-footer b {
+    color: #fff !important; /* Nome do projeto em branco */
+}
+
+.site-footer .license-link {
+    color: #e50914 !important; /* Links em vermelho Netflix */
+}
+
+.site-footer .license-link:hover {
+    color: #f6121d !important; /* Vermelho mais claro no hover */
+}
+/* Botão do tema com ícone visível */
+.bv-nav .bv-icon-btn {
+    font-size: 1.2rem !important;
+    line-height: 1 !important;
+}
+

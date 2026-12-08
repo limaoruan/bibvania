@@ -5,7 +5,7 @@
  */
 
 const ESCOPO = new URL(self.registration.scope).pathname;
-const CACHE = 'bibvania-shell-v0.8@' + ESCOPO;
+const CACHE = 'bibvania-shell-v1.0@' + ESCOPO;
 
 const SHELL = [
   './', 'index.html', 'admin.html', 'bibconfig.js', 'bibcore.js', 'style.css', 'style/netflix.css', 'van-ia.prompt',

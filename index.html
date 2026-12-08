@@ -320,7 +320,7 @@
 
             <!-- Nav Netflix: logo + busca + tema (substitui visualmente o antigo .card de busca) -->
               <nav class="bv-nav" aria-label="Navegação do catálogo">
-                <span class="bv-logo">BIBVÂNIA</span>
+                <a href="admin.html" class="bv-logo" aria-label="Ir para a Área do Bibliotecário">BIBVÂNIA</a>
                 
                 <div class="bv-search">
                 <span aria-hidden="true">🔍</span>
@@ -417,13 +417,31 @@
             return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
         }
 
-        function normalizarCategoriaAcervo(categoria) {
+               function normalizarCategoriaAcervo(categoria) {
             const c = normalizar(categoria).trim();
             if (!c) return '';
-            if (c === 'INFANTIL (1º AO 4º)' || c === 'MATERIAL PEDAGOGICO' || c === 'POESIA' || c.startsWith('DIDATICO') || c === 'DE REFERENCIA' || c.startsWith('EJA')) return 'LIVRE';
-            if (c === 'INFANTOJUVENIL (5º E 6º)' || c === 'CLASSICOS' || c === 'REGIONAIS' || c === 'CLASSICOS E REGIONAIS') return '10 ANOS';
-            if (c === 'JUVENIL I (7º AO 9º)') return '12 ANOS';
-            if (c === 'JUVENIL II (ENSINO MEDIO)') return '14 ANOS';
+            
+            // Livre (Infantil, Didático, Poesia, etc.)
+            if (c.startsWith('INFANTIL') || c.startsWith('MATERIAL') || c.startsWith('POESIA') || c.startsWith('DIDATICO') || c.startsWith('EJA') || c === 'DE REFERENCIA') {
+                return 'LIVRE';
+            }
+            
+            // 10 Anos (Infantojuvenil, Clássicos, Regionais)
+            if (c.startsWith('INFANTOJUVENIL') || c.startsWith('CLASSICO') || c.startsWith('REGIONAL')) {
+                return '10 ANOS';
+            }
+            
+            // 12 Anos (Juvenil I, ou "Juvenil do 7 ao 8")
+            if (c.startsWith('JUVENIL I') || c.includes('JUVENIL DO 7') || c.includes('7 AO 8') || c.includes('7º AO 8º')) {
+                return '12 ANOS';
+            }
+            
+            // 14 Anos (Juvenil II, Ensino Médio)
+            if (c.startsWith('JUVENIL II') || c.includes('ENSINO MEDIO') || c.includes('JUVENIL DO 1')) {
+                return '14 ANOS';
+            }
+            
+            // Se não reconhecer, retorna o original
             return c;
         }
 
@@ -872,12 +890,20 @@
 
         // ── Inicialização e Supabase ───────────────────────────────────────
 
-        async function _buscarEAtualizar() {
+                async function _buscarEAtualizar() {
             if (_loadEmAndamento) return;
             _loadEmAndamento = true;
             try {
                 const livros = await window.DB.getLivros();
                 todosLivros = livros;
+                
+                // --- CORREÇÃO DO PDF AQUI ---
+                window.todosLivros = todosLivros;
+                window._livrosOrdenados = [...todosLivros].sort((a, b) => 
+                    new Intl.Collator('pt-BR', { sensitivity: 'base' }).compare(a.titulo, b.titulo)
+                );
+                // ----------------------------
+
                 renderizarTudo();
             } catch(err) {
                 console.error('Erro ao carregar acervo:', err);
