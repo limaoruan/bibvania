@@ -1,5 +1,17 @@
 # CHANGELOG — BibVânia Online
 
+#311 2026-12-08 09:02:44-03:00
+Regeneração do pacote de distribuição da versão 3.2
+Descrição: O pacote disponível anteriormente ainda era `bibvania_3_1.zip`: continha `README.md` e `VERSION.json` em 3.1 e não incluía `checkly-service.ts`. Foi preparada uma distribuição nova com a base 3.2, BibMaker 2.9, documentação sincronizada e script Checkly, com `bibhash.sig` recalculado para o conteúdo distribuído. A migration `migration_reservas_8_dias_e_senha.sql` permanece fora do ZIP.
+
+#310 2026-12-08 00:31:28-03:00
+Sincronização do README com a regra de pontuação do rodapé e correção de âncora do sumário
+Descrição: O README agora explicita que as descrições dos rodapés terminam com ponto final, que a base mantém sua frase institucional e que bibliotecas derivadas preservam a própria descrição; o BibMaker acrescenta o ponto apenas quando necessário. Corrigido também o destino interno do item “Mantendo o Supabase sempre ativo” no sumário, que apontava para uma âncora diferente do título da seção. Isso preserva a navegação no README e no PDF.
+
+#309 2026-12-08 00:28:28-03:00
+Alinhamento dos títulos do README e da licença com a versão 3.2
+Descrição: Os títulos de `README.md` e `LICENCE.md` ainda identificavam o projeto como 3.1, embora a versão vigente da base seja 3.2. Ambos foram corrigidos para 3.2 e a documentação PDF está sendo regenerada a partir dessas fontes atualizadas. O conteúdo e os termos da licença não mudaram.
+
 #308 2026-12-08 00:20:55-03:00
 Correção da pontuação da descrição dinâmica no rodapé do catálogo
 Descrição: Embora o HTML estático do `index.html` já terminasse a descrição do rodapé com ponto final, o script de identidade substituía o texto ao carregar a página e reconstruía a frase sem pontuação. O script agora normaliza a pontuação final e acrescenta um único ponto antes de preencher `.site-footer-description`. O metadado `revised` do `index.html` foi atualizado. A versão da base permanece 3.2.

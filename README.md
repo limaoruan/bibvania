@@ -1,4 +1,4 @@
-# BibVânia Online v3.1
+# BibVânia Online v3.2
 
 **Sistema de Biblioteca Escolar Digital**
 da EMTI Professora Maria Vânia Farias Linhares
@@ -24,7 +24,7 @@ O sistema é composto por múltiplas páginas com funções distintas: um catál
 - [Estrutura de arquivos](#estrutura-de-arquivos)
 - [Licença](#licença)
 - [Como Criar uma Biblioteca](#como-criar-uma-biblioteca)
-  - [Mantendo o Supabase sempre ativo](#mantendo-o-supabase-sempre-ativo-recomendado)
+  - [Mantendo o Supabase sempre ativo](#mantendo-o-supabase-sempre-ativo)
 - [Como Atualizar uma Biblioteca](#como-atualizar-uma-biblioteca)
 - [Como Usar o Sistema](#como-usar-o-sistema)
   - [Para Leitores](#para-leitores)
@@ -561,6 +561,7 @@ Documentação de instalação e uso voltada ao GitHub. Inclui pré-requisitos, 
 * **Realtime:** `bibcore.js` mantém um canal por tabela (`livros`, `emprestimos`, `pessoas`, `reservas`) e reutiliza o mesmo canal para todos os callbacks registrados. O catálogo público só assina `livros`; o painel assina as quatro tabelas.
 * **PWA e cache:** o `service-worker.js` pré-carrega a casca estática e usa rede primeiro; além disso, grava no cache respostas bem-sucedidas a requisições GET da mesma origem. Não intercepta o Supabase nem outras origens. O cache é versionado e separado por escopo (`bibvania-shell-v0.8@<escopo do site>`); sua versão segue sempre a versão do projeto-base menos 2,4.
 * **Padronização de texto:** `padronizarObjeto()` (em `bibcore.js`) grava os campos de texto em maiúsculas, exceto os de URL e texto alternativo.
+* **Descrição do rodapé:** `index.html` e `admin.html` exibem a descrição da biblioteca terminada em ponto final. O projeto-base usa sua frase institucional; bibliotecas derivadas preservam a própria descrição, e o BibMaker acrescenta o ponto apenas quando estiver faltando.
 
 #### Convenções e padrões internos
 

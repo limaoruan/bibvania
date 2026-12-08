@@ -1,4 +1,4 @@
-# Licença — BibVânia Online v3.1
+# Licença — BibVânia Online v3.2
 
 **BibVânia Online — Sistema de Biblioteca Escolar Digital** © 2026 Ruan Oliveira Lima.
 
