@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| **Versão** | 2.8 <!-- = versão da BibVânia Online instalada − 0.3; base atual 3.1 --> |
+| **Versão** | 2.9 <!-- = versão da BibVânia Online instalada − 0.3; base atual 3.2 --> |
 | **Descrição** | Gera uma instância personalizada do BibVânia Online a partir dos arquivos-base, pronta para publicar no GitHub Pages |
 | **Repositório** | github.com/limaoruan/bibvania |
 | **Licença** | CC-BY-SA-4.0 |
@@ -138,7 +138,7 @@ GitHub Pages e não pode expor chaves privadas.
 Na base, `VERSION.json` contém apenas `bibvania`, a versão da BibVânia Online.
 Em toda biblioteca derivada, manter `bibvania` como versão da base e registrar
 a versão independente da biblioteca em `projeto`, por exemplo:
-`{"bibvania":"3.1","projeto":"1.0"}`. Em `index.html` e `admin.html`, ajustar
+`{"bibvania":"3.2","projeto":"1.0"}`. Em `index.html` e `admin.html`, ajustar
 o carregador inline: `window.BIBVANIA_VERSAO` e a metatag `versaobase` recebem
 `data.bibvania`; a metatag `version` recebe `data.projeto` (com fallback para
 `data.bibvania` apenas na base). O verificador de atualização do `admin.html`
@@ -246,8 +246,21 @@ A frase-base exata é:
   Exemplo: `Sistema de gerenciamento de biblioteca para pesquisa do acervo,
   empréstimos e reservas da biblioteca comunitária Índia Lucrecia`.
 - Se os campos de identificação não estiverem disponíveis, mantenha somente a
-  frase-base, sem inventar nome. O conteúdo HTML inicial também deve usar a frase
-  já formada para aquela biblioteca como fallback sem JavaScript.
+  frase-base, sem inventar nome. Depois de compor a frase completa, garanta que
+  a descrição exibida termine em um único ponto final (`.`); normalize pontuação
+  já existente no fim, sem deixar ponto duplicado. O conteúdo HTML inicial também
+  deve usar a frase já formada e pontuada para aquela biblioteca como fallback sem
+  JavaScript. Esta regra vale para as três instâncias de `.site-footer-description`
+  na biblioteca derivada e não altera a descrição Open Graph, que é um campo próprio.
+
+### Instruções de senha nas reservas públicas
+Ao criar ou atualizar uma biblioteca derivada, manter no `index.html`, nas
+instruções/regras exibidas antes do formulário de reserva, a orientação de que a
+pessoa seleciona o próprio cadastro e informa sua senha pessoal de 8 números,
+atribuída pelo sistema. Se ela ainda não a recebeu, deve pedi-la à equipe da
+biblioteca; a senha não aparece na busca pública. Manter também o campo de senha
+após a seleção do nome e a ajuda junto ao campo. Não expor nem incluir PINs reais
+em HTML, README, exemplos ou respostas públicas.
 
 Em uma biblioteca derivada, a linha de atribuição ao projeto de origem deve ficar
 logo abaixo da descrição dinâmica e acima da linha de versão, lançamento e
@@ -497,11 +510,17 @@ Projeto no `README.md` e conferir que ele não aparece nesses trechos.
   somente quando a data for conhecida, e nenhum painel/arquivo privado;
 - `VERSION.json`: manter a versão-base em `bibvania` e a versão própria em
   `projeto`; ajustar os carregadores dos dois HTMLs para não sobrescrever `version`;
-- `README.md`: manter a seção "Mantendo o Supabase sempre ativo" com o modelo
-  Playwright completo e copiável para o Browser Check do Checkly, usando a URL
-  pública daquela biblioteca. O README é a única cópia de exemplo/modelo; não
-  criar pasta `checkly/` nem arquivo de teste separado. O script usa somente a
-  URL pública e nunca inclui chaves privadas, `service_role` ou qualquer segredo.
+- `checkly-service.ts`: gerar na raiz da biblioteca como script Playwright
+  TypeScript para um Browser Check do Checkly, partindo do arquivo da base e
+  substituindo `SITE_URL` pela URL pública GitHub Pages confirmada para aquela
+  biblioteca. O teste abre o catálogo, verifica HTTP 200 da página e aguarda a
+  leitura GET de `/rest/v1/livros?select=` com resposta HTTP 200. Nunca incluir
+  segredos nem `service_role`; não criar pasta `checkly/`.
+- `README.md`: manter a seção "Mantendo o Supabase sempre ativo" e o bloco
+  Playwright completo sincronizados com `checkly-service.ts`, usando a mesma URL
+  pública da biblioteca. Explicar que o arquivo deve ser colado em um Browser
+  Check e que monitor, frequência, localizações e alertas são configurados no
+  Checkly; o arquivo não cria nem agenda o recurso externo.
 
 ### Carregamento das capas no catálogo público
 
@@ -574,7 +593,7 @@ bloco de nome da escola e no `data-nome-projeto-rodape` dos três rodapés, e a 
 de "O que nunca deve apontar para a base" sem sobras fora das exceções de propósito, JSON-LD parseável, URLs absolutas nos campos sociais/canonical/sitemap,
 `admin.html` fora do sitemap, CSP do `admin.html` com `https://*.ibb.co` no
 `connect-src` e `https://cdn.jsdelivr.net` no `script-src`, nenhum
-`bibconfig.claude` dentro da pasta pública, os arquivos raiz `upload-imagem.ts` e `vania-ia.ts` presentes e sem chaves, CSP sem `api.imgbb.com` e `api.mistral.ai`, e o modelo Playwright completo no README, com a URL pública atualizada e sem pasta `checkly/`.
+`bibconfig.claude` dentro da pasta pública, os arquivos raiz `upload-imagem.ts` e `vania-ia.ts` presentes e sem chaves, CSP sem `api.imgbb.com` e `api.mistral.ai`, `checkly-service.ts` com a URL pública atualizada e o bloco Playwright do README sincronizado, sem pasta `checkly/` nem segredos.
 
 Na atualização, comparar explicitamente os arquivos da biblioteca atual e da nova
 base, sobretudo `supabase_setup.sql` e os fontes `upload-imagem.ts` e `vania-ia.ts`.
@@ -695,10 +714,11 @@ Ao processar este arquivo, devo:
    Em atualização, mesclar a biblioteca derivada atual com a nova base para
    preservar personalizações, imagens e arquivos próprios. Se houver conflito,
    explicar as opções e pedir decisão antes de substituir qualquer conteúdo.
-4. Manter no `README.md` o modelo Playwright completo e copiável para o Checkly,
-   com a URL pública da biblioteca derivada em todos os trechos executáveis.
-   Substituir a URL da BibVânia-base no modelo. Não criar pasta `checkly/` nem
-   arquivo de teste separado; o agendamento é externo ao repositório.
+4. Gerar `checkly-service.ts` na raiz a partir do script da base, substituindo
+   a URL pela Página GitHub Pages confirmada da biblioteca. Manter o modelo
+   Playwright completo no README e sincronizado com o arquivo. Não criar pasta
+   `checkly/` nem incluir segredos; o usuário cola o script no Browser Check e
+   configura frequência, locais e alertas externamente no Checkly.
 5. Gerar `README.md` como cópia adaptada do README-base: atualizar nome, links,
    URL do modelo Checkly, autoria e dados do projeto. Corrigir a frase sobre o
    nome do projeto: ele é informado diretamente na entrevista, não gerado pelo
@@ -744,9 +764,9 @@ Ao processar este arquivo, devo:
    repetidos colapsados e hífens nas pontas removidos. Usar o mesmo slug para
    a pasta `<slug>/` e o arquivo `<slug>.zip`; manter o nome legível da biblioteca
    nos metadados. Dentro do ZIP, incluir a pasta do projeto com todos os arquivos
-   públicos e de manutenção (`bibmaker.claude`, `bibmaker-logo.png`, changelog e
-   hash), e colocar `bibconfig.claude` separado na raiz do ZIP, fora da pasta
-   publicável. Não incluir a configuração privada na pasta enviada ao GitHub.
+   públicos e de manutenção (`bibmaker.claude`, `bibmaker-logo.png`,
+   `checkly-service.ts`, changelog e hash), e colocar `bibconfig.claude` separado
+   na raiz do ZIP, fora da pasta publicável. Não incluir a configuração privada na pasta enviada ao GitHub.
 
 ---
 
@@ -893,7 +913,8 @@ sitemap e o modelo Checkly. Podem ser informadas no fim da entrevista, mas não
 deixar valores fictícios nem gerar metadados públicos incompletos. Validar HTTPS,
 formato do repositório público e coerência entre a URL de Pages e o repositório;
 aceitar domínio personalizado somente se a pessoa confirmar que ele já aponta para
-essa biblioteca.
+essa biblioteca. A URL de Pages será gravada em `checkly-service.ts` e no bloco
+equivalente do README.
 **URL do Repositório:** <!-- obrigatório antes de gerar -->
 **Exemplo:** `https://github.com/ruanolima/biblioteca-maria-vania`
 **URL da Página GitHub Pages:** <!-- obrigatório antes de gerar -->
@@ -929,12 +950,15 @@ Ao final da entrevista:
    biblioteca; validar HTML, JSON-LD, manifest, robots, sitemap, CSP e documentos.
    A descrição deve ser coerente em title, description, Open Graph, Twitter e
    JSON-LD; `admin.html` permanece `noindex, nofollow` e fora do sitemap.
-5. Manter o modelo Playwright completo no README, usando a URL pública da
-   biblioteca derivada em todos os trechos executáveis. Não criar pasta
-   `checkly/` nem arquivo separado de monitoramento; o agendamento é externo.
+5. Gerar `checkly-service.ts` na raiz da biblioteca, configurado com a URL
+   GitHub Pages confirmada; adaptar da base e garantir que o teste cheque status
+   200 da página e da resposta REST `/rest/v1/livros?select=`. Manter no README
+   uma cópia completa e sincronizada do arquivo. Não criar pasta `checkly/` nem
+   embutir segredos; o arquivo é o script a colar no Browser Check e não cria ou
+   agenda o monitor, que continua configurado externamente no Checkly.
 6. Gerar o `README.md` como cópia adaptada do README-base: atualizar nome,
-   autoria, dados do projeto, URLs do repositório/Pages e a URL do exemplo
-   Checkly. Corrigir a descrição da escolha do nome (informado diretamente na
+   autoria, dados do projeto, URLs do repositório/Pages e manter a URL do bloco
+   Checkly sincronizada com `checkly-service.ts`. Corrigir a descrição da escolha do nome (informado diretamente na
    entrevista) e adaptar a seção de licença, mantendo claramente separadas a
    licença das contribuições próprias, a atribuição/licença CC BY-SA 4.0 da base
    e os termos de terceiros. Preservar referências deliberadas à BibVânia Online.

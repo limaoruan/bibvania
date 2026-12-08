@@ -1,5 +1,33 @@
 # CHANGELOG — BibVânia Online
 
+#308 2026-12-08 00:20:55-03:00
+Correção da pontuação da descrição dinâmica no rodapé do catálogo
+Descrição: Embora o HTML estático do `index.html` já terminasse a descrição do rodapé com ponto final, o script de identidade substituía o texto ao carregar a página e reconstruía a frase sem pontuação. O script agora normaliza a pontuação final e acrescenta um único ponto antes de preencher `.site-footer-description`. O metadado `revised` do `index.html` foi atualizado. A versão da base permanece 3.2.
+
+#307 2026-12-07 23:37:55-03:00
+Orientação sobre senha pública de reserva e ponto final nas descrições dos rodapés
+Descrição: O `index.html` agora explica, nas regras apresentadas antes da reserva, que a pessoa deve selecionar seu cadastro e informar a senha pessoal de 8 números fornecida pela equipe da biblioteca, e que o código não aparece na busca pública. A descrição institucional nos rodapés da base (`index.html` e os dois rodapés do `admin.html`) agora termina com ponto final; a geração dinâmica no admin normaliza a pontuação para não duplicar sinais. O `bibmaker.claude` exige a instrução de senha em bibliotecas novas e atualizadas e determina que a descrição própria de cada biblioteca derivada termine com ponto final nas três instâncias de rodapé, sem reutilizar o texto de identidade da base nem alterar a descrição Open Graph. O README foi sincronizado. A versão do projeto permanece 3.2.
+
+#306 2026-12-07 23:02:26-03:00
+Correção da exibição das senhas de reserva na Lista de Pessoas
+Descrição: Havia dois caminhos de carregamento/renderização para a Lista de Pessoas. Um omitia `senha_reserva` na consulta; o outro, usado pela lista mostrada em alguns contextos, não incluía o campo no cartão. Agora a consulta ativa seleciona a coluna e ambos os renderizadores apresentam a senha individual no cartão autenticado do admin. O valor é escapado antes de ser inserido no HTML. O metadado `revised` de `admin.html` foi atualizado. Nenhuma alteração no banco ou nova migração é necessária para este ajuste; a versão da base permanece 3.2.
+
+#305 2026-12-07 13:30:56-03:00
+Versão 3.2 da BibVânia Online
+Descrição: A versão vigente da base foi atualizada de 3.1 para 3.2 em `VERSION.json`, nas metatags e rodapés de `index.html` e `admin.html`, e no cabeçalho de versão de `bibcore.js`. O metadado `revised` dos dois HTMLs foi atualizado para `2026-12-07T13:30:56-03:00`. O cache do service worker passou de `v0.7` para `v0.8`, seguindo a regra da base menos 2,4; o README e o exemplo de versão-base do BibMaker foram sincronizados. Como o BibMaker acompanha a base com diferença de 0,3, sua versão passou de 2.8 para 2.9. As entradas históricas do changelog foram preservadas. `bibhash.sig` foi recalculado. A migração consolidada do Supabase continua incluindo expiração após 8 dias e senha individual; `supabase_setup.sql` também contém ambas as regras.
+
+#304 2026-12-07 13:27:00-03:00
+Script Checkly TypeScript configurado para a base e bibliotecas derivadas
+Descrição: Adicionado `checkly-service.ts` à raiz do projeto-base, com Playwright para abrir a URL pública da BibVânia Online, confirmar HTTP 200 da página e aguardar/validar a leitura da tabela `livros` no Supabase. O README agora instrui a colar esse script em um Browser Check e esclarece que frequência, locais e alertas continuam externos; o bloco copiável fica sincronizado com o arquivo. O `bibmaker.claude` foi atualizado para gerar, ao final de cada biblioteca derivada, sua própria cópia já configurada com a URL GitHub Pages confirmada, incluí-la no README e no pacote, sem pasta `checkly/`, segredos nem criação automática do monitor externo. A extensão escolhida é `.ts`, conforme o suporte Playwright TypeScript do Checkly. A versão do projeto permanece 3.1.
+
+#303 2026-12-07 13:19:44-03:00
+Senha pessoal de 8 dígitos para confirmar reservas públicas
+Descrição: A tabela `pessoas` agora recebe `senha_reserva`, gerada pelo banco em cada novo cadastro e preenchida também para as pessoas já existentes. O admin exibe o código no cartão da Lista de Pessoas para que o bibliotecário o repasse ao titular. No catálogo, após selecionar o nome, a pessoa precisa informar os oito números; a RPC compara o código no banco, mas a busca pública continua retornando apenas dados mínimos e nunca revela a senha. A assinatura antiga da RPC de criação sem PIN é removida e substituída por uma resposta de recusa, sem possibilidade de contornar a exigência usando páginas antigas. A migração consolidada `migration_reservas_8_dias_e_senha.sql` inclui esta regra e a expiração após 8 dias; execute-a no Supabase antes de publicar os arquivos novos. A versão do projeto permanece 3.1.
+
+#302 2026-12-07 13:10:17-03:00
+Expiração automática de reservas pendentes após 8 dias
+Descrição: O sistema apaga reservas ainda pendentes quando completam 8 dias desde `data_reserva`, liberando os exemplares pelo trigger de disponibilidade. O banco executa a limpeza a cada 15 minutos quando `pg_cron` pode ser habilitado; chamadas do admin e novas solicitações também fazem a limpeza como fallback. Reservas concluídas e canceladas são preservadas. A RPC de limpeza do admin exige autenticação e nenhuma permissão de exclusão direta foi concedida. A migração para bancos existentes está em `migration_reservas_8_dias_e_senha.sql`; as regras foram explicadas no catálogo público e README. O `bibhash.sig` foi recalculado e o pacote foi validado; a versão do projeto permanece 3.1.
+
 #301 23/11/2026 19:52:50
 Registro da versão 2.8 do BibMaker no cabeçalho de `bibmaker.claude`
 Descrição: O cabeçalho do `bibmaker.claude` indica a versão 2.8, seguindo a regra "versão da BibVânia Online instalada − 0.3" com a base em 3.1 (3.1 − 0.3 = 2.8), e o comentário ao lado cita "base atual 3.1". Essa mudança acompanhou a passagem da base de 3.0 para 3.1 (#294), mas não havia sido registrada: a última versão registrada do BibMaker era a 2.7, definida em #239 para a base 3.0. Este registro é retroativo e não altera nenhum arquivo além do próprio changelog. Conferência feita: o `bibmaker.claude` não cita o cooldown do botão Vânia, os limites de caracteres da descrição da capa nem o limite de tokens da função, então as mudanças #292, #293 e #300 não exigem ajuste nele; a versão de bibliotecas derivadas segue `{"bibvania":"3.1","projeto":"1.0"}`. O `bibhash.sig` foi recalculado. Em termos simples: o histórico agora mostra que o BibMaker está na 2.8.

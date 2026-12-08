@@ -95,8 +95,8 @@
     <meta name="license-version" content="4.0">
     <meta name="license-url" content="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">
     <meta name="source" content="https://github.com/limaoruan/bibvania">
-    <meta name="version" content="3.1">
-    <meta name="revised" content="2026-11-23T15:59:22-03:00">
+    <meta name="version" content="3.2">
+    <meta name="revised" content="2026-12-08T00:20:55-03:00">
     <meta name="year" content="2026">
     <meta name="tipobib" content="escolar">
     <meta name="tipolabel" content="Biblioteca Escolar">
@@ -1099,6 +1099,7 @@
             const token = ++_buscaReservaToken;
             _pessoaReservaAtual = null;
             document.getElementById('reservaPessoaSelecionada').classList.add('hidden');
+            document.getElementById('reservaSenhaPessoa').value = '';
             document.getElementById('reservaConfirmar').disabled = true;
             if (termo.trim().length < 1) {
                 document.getElementById('reservaPessoasResultados').replaceChildren();
@@ -1126,9 +1127,10 @@
                             ? 'Funcionários podem manter várias reservas e empréstimos ativos.'
                             : 'Alunos e visitantes podem reservar mesmo com empréstimo ativo; a biblioteca só poderá concluir depois da devolução.';
                         document.getElementById('reservaPessoaSelecionada').classList.remove('hidden');
+                        document.getElementById('reservaSenhaPessoa').value = '';
                         document.getElementById('reservaConfirmar').disabled = false;
                         lista.replaceChildren();
-                        document.getElementById('reservaPessoaBusca').focus();
+                        document.getElementById('reservaSenhaPessoa').focus();
                     });
                     lista.appendChild(btn);
                 });
@@ -1201,6 +1203,7 @@
             document.getElementById('reservaFiltroVisitante').checked = false;
             _atualizarAjudaFiltroReserva();
             document.getElementById('reservaPessoaSelecionada').classList.add('hidden');
+            document.getElementById('reservaSenhaPessoa').value = '';
             document.getElementById('reservaConfirmar').disabled = true;
             document.getElementById('reservaPublicaMsg').textContent = '';
             document.getElementById('reservaPessoasResultados').replaceChildren();
@@ -1236,6 +1239,7 @@
         // Fecha o formulário de reserva, limpa o estado e devolve o foco ao botão que abriu o fluxo.
         function _fecharReservaPublica() {
             document.getElementById('reservaPublicaModal').classList.add('hidden');
+            document.getElementById('reservaSenhaPessoa').value = '';
             _livroReservaAtual = null;
             _pessoaReservaAtual = null;
             const opener = _reservaPublicaOpener;
@@ -1298,19 +1302,27 @@
             if (!_livroReservaAtual || !_pessoaReservaAtual) return;
             const botao = document.getElementById('reservaConfirmar');
             const msg = document.getElementById('reservaPublicaMsg');
+            const senha = document.getElementById('reservaSenhaPessoa').value.trim();
+            if (!/^[0-9]{8}$/.test(senha)) {
+                msg.textContent = 'INFORME A SENHA PESSOAL COMPLETA DE 8 NÚMEROS.';
+                document.getElementById('reservaSenhaPessoa').focus();
+                return;
+            }
             botao.disabled = true;
             msg.textContent = 'ENVIANDO RESERVA…';
             try {
-                let resposta = await DB.criarReservaPublica(_livroReservaAtual.id, _pessoaReservaAtual.pessoa_id, false);
+                let resposta = await DB.criarReservaPublica(_livroReservaAtual.id, _pessoaReservaAtual.pessoa_id, senha, false);
                 if (!resposta?.ok && resposta?.codigo === 'reserva_pendente_existente') {
                     const trocar = confirm('Você já tem uma reserva pendente. Deseja cancelar a reserva atual e substituí-la por esta?');
-                    if (trocar) resposta = await DB.criarReservaPublica(_livroReservaAtual.id, _pessoaReservaAtual.pessoa_id, true);
+                    if (trocar) resposta = await DB.criarReservaPublica(_livroReservaAtual.id, _pessoaReservaAtual.pessoa_id, senha, true);
                     else { msg.textContent = 'A reserva atual foi mantida.'; botao.disabled = false; return; }
                 }
                 if (!resposta?.ok) {
                     const mensagens = {
                         indisponivel: 'Este livro acabou de ficar indisponível. Atualize o catálogo e tente outro exemplar.',
                         pessoa_nao_encontrada: 'O cadastro selecionado não está mais disponível. Busque novamente.',
+                        senha_incorreta: 'SENHA INCORRETA. CONFIRA O CÓDIGO COM A EQUIPE DA BIBLIOTECA.',
+                        senha_obrigatoria: 'ATUALIZE A PÁGINA PARA INFORMAR A SENHA PESSOAL.',
                         perfil_nao_permitido: 'Este perfil não pode criar reservas.'
                     };
                     msg.textContent = mensagens[resposta?.codigo] || 'Não foi possível concluir a reserva. Tente novamente.';
@@ -1361,8 +1373,9 @@
             <p class="reserva-regras-livro-label">LIVRO SELECIONADO</p>
             <p id="reservaRegrasLivro" class="reserva-regras-livro"></p>
             <ul id="reservaRegrasLista" class="reserva-regras-lista">
-                <li>A solicitação fica pendente até a confirmação da equipe da biblioteca. Enquanto estiver pendente, um exemplar é descontado da quantidade disponível; se a reserva for cancelada, ele volta ao acervo.</li>
+                <li>A solicitação fica pendente até a confirmação da equipe da biblioteca. Enquanto estiver pendente, um exemplar é descontado da quantidade disponível; se for cancelada ou não for concluída em até 8 dias, a reserva é removida e o exemplar volta ao acervo.</li>
                 <li><strong>Cadastro obrigatório:</strong> só é possível fazer uma reserva se o nome já estiver cadastrado no sistema da biblioteca.</li>
+                <li><strong>Senha pessoal:</strong> depois de selecionar seu cadastro, informe a senha de 8 números atribuída pelo sistema. Se ainda não a recebeu, peça à equipe da biblioteca. A senha não aparece na busca pública de nomes.</li>
                 <li><strong>Alunos e visitantes:</strong> podem manter uma reserva pendente por vez. Se já houver outra, o sistema pedirá confirmação para substituí-la. A equipe só poderá transformar a reserva em empréstimo depois da devolução de qualquer empréstimo ativo.</li>
                 <li><strong>Funcionários:</strong> podem manter quantas reservas pendentes e empréstimos ativos quiserem, desde que haja exemplares disponíveis.</li>
                 <li>A reserva não é confirmada automaticamente: depois de continuar, selecione o cadastro correto e envie a solicitação para a biblioteca.</li>
@@ -1398,6 +1411,9 @@
                     <strong>CADASTRO SELECIONADO</strong>
                     <span id="reservaPessoaSelecionadaTexto"></span>
                     <small id="reservaPessoaRegra"></small>
+                    <label for="reservaSenhaPessoa" style="font-size:.72rem;font-weight:700;margin-top:.35rem;">SENHA PESSOAL DE 8 NÚMEROS</label>
+                    <input type="password" id="reservaSenhaPessoa" inputmode="numeric" autocomplete="off" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="DIGITE A SENHA INFORMADA PELA BIBLIOTECA" required aria-describedby="reservaSenhaAjuda">
+                    <small id="reservaSenhaAjuda">Peça sua senha à equipe da biblioteca. Ela não aparece na busca de nomes.</small>
                 </div>
                 <p id="reservaPublicaMsg" class="reserva-feedback" role="status" aria-live="polite"></p>
             <div class="reserva-modal-execuções">
@@ -1408,8 +1424,8 @@
         </div>
     </div>
     <footer class="site-footer" aria-label="Informações do site" style="background:var(--card);border-top:1px solid var(--border);color:var(--text-light);font-size:.7rem;line-height:1.35;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom,0px));">
-    <b data-nome-projeto-rodape>BibVânia Online</b><br><span class="site-footer-description">Sistema de gerenciamento de biblioteca para pesquisa do acervo, empréstimos e reservas da EMTI Professora Maria Vânia Farias Linhares</span><br>
-    Versão: 3.1 · Lançamento 2026 · © 2026 Ruan Oliveira Lima ·
+    <b data-nome-projeto-rodape>BibVânia Online</b><br><span class="site-footer-description">Sistema de gerenciamento de biblioteca para pesquisa do acervo, empréstimos e reservas da EMTI Professora Maria Vânia Farias Linhares.</span><br>
+    Versão: 3.2 · Lançamento 2026 · © 2026 Ruan Oliveira Lima ·
     <span style="white-space:nowrap"><a href="https://www.instagram.com/ruanoliveiralima_/" target="_blank" rel="me author noopener" class="license-link">Instagram do autor</a></span> ·
     <span style="white-space:nowrap">Licença: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="license noopener" class="license-link">CC BY-SA 4.0</a></span>
 </footer>
@@ -1752,6 +1768,7 @@
         var biblioteca = meta('nomebiblioteca').replace(/^\s*(?:biblioteca\s+)?comunit[aá]ria\s+/i, '').trim();
         if (biblioteca) descricao += ' da biblioteca comunitária ' + biblioteca;
     }
+    descricao = descricao.replace(/[.!?…]+$/u, '') + '.';
     document.querySelectorAll('.site-footer-description').forEach(function(el){ el.textContent = descricao; });
 })();
 </script>

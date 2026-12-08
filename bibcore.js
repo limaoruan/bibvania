@@ -22,7 +22,7 @@
  * com chamadas síncronas de outros scripts inline.
  *
  * @author  Ruan Oliveira Lima <https://www.instagram.com/ruanoliveiralima_/>
- * @version 3.1
+ * @version 3.2
  * @year    2026
  * @license CC-BY-SA-4.0 <https://creativecommons.org/licenses/by-sa/4.0/>
  * @source  https://github.com/limaoruan/bibvania
@@ -1023,17 +1023,24 @@ const DB = {
         return data || [];
     },
 
-    async criarReservaPublica(livroId, pessoaId, trocar = false) {
+    async criarReservaPublica(livroId, pessoaId, senhaReserva, trocar = false) {
         const { data, error } = await supabase.rpc('bv_criar_reserva', {
             p_livro_id: Number(livroId),
             p_pessoa_id: Number(pessoaId),
+            p_senha_reserva: String(senhaReserva || ''),
             p_trocar: Boolean(trocar)
         });
         if (error) throw error;
         return data;
     },
 
+    async expirarReservasPendentes() {
+        const { error } = await supabase.rpc('bv_expirar_reservas');
+        if (error) throw error;
+    },
+
     async getReservasPendentes() {
+        await this.expirarReservasPendentes();
         const query = supabase.from('reservas')
             .select('id,livro_id,pessoa_id,nome_pessoa,sexo,ano_aluno,turma_aluno,tipo,data_reserva,status')
             .eq('status', 'pendente')

@@ -201,8 +201,8 @@ html.admin-login-locked, body.admin-login-locked { overflow: hidden !important; 
     <meta name="license-version" content="4.0">
     <meta name="license-url" content="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">
     <meta name="source" content="https://github.com/limaoruan/bibvania">
-    <meta name="version" content="3.1">
-    <meta name="revised" content="2026-11-23T19:52:30-03:00">
+    <meta name="version" content="3.2">
+    <meta name="revised" content="2026-12-07T23:37:55-03:00">
     <meta name="year" content="2026">
     <meta name="tipobib" content="escolar">
     <meta name="tipolabel" content="Biblioteca Escolar">
@@ -483,8 +483,8 @@ html.admin-login-locked, body.admin-login-locked { overflow: hidden !important; 
             </form>
             </div>
             <footer class="site-footer" aria-label="Informações do site" style="background:var(--card);border-top:1px solid var(--border);color:var(--text-light);font-size:.7rem;line-height:1.35;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom,0px));">
-    <b data-nome-projeto-rodape>BibVânia Online</b><br><span class="site-footer-description">Sistema de gerenciamento de biblioteca para pesquisa do acervo, empréstimos e reservas da EMTI Professora Maria Vânia Farias Linhares</span><br>
-    Versão: 3.1 · Lançamento 2026 · © 2026 Ruan Oliveira Lima ·
+    <b data-nome-projeto-rodape>BibVânia Online</b><br><span class="site-footer-description">Sistema de gerenciamento de biblioteca para pesquisa do acervo, empréstimos e reservas da EMTI Professora Maria Vânia Farias Linhares.</span><br>
+    Versão: 3.2 · Lançamento 2026 · © 2026 Ruan Oliveira Lima ·
     <span style="white-space:nowrap"><a href="https://www.instagram.com/ruanoliveiralima_/" target="_blank" rel="me author noopener" class="license-link">Instagram do autor</a></span> ·
     <span style="white-space:nowrap">Licença: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="license noopener" class="license-link">CC BY-SA 4.0</a></span>
 </footer>
@@ -941,6 +941,7 @@ html.admin-login-locked, body.admin-login-locked { overflow: hidden !important; 
         <div id="tab-reservas" role="tabpanel" tabindex="0" aria-labelledby="tab-select" class="tab-content">
             <div class="card">
                 <h2><span>📚</span> RESERVAS PENDENTES</h2>
+                <p class="reservas-expiracao-aviso" style="margin:.35rem 0 .8rem;color:var(--text-light);font-size:.78rem;line-height:1.45;">Reservas não concluídas em até 8 dias são removidas automaticamente e liberam o exemplar.</p>
                 <div class="form-group full-width reservas-filtros">
                     <div class="search-voice-wrap">
                         <input type="search" id="reservasBusca" placeholder="BUSCAR PESSOA OU LIVRO..." aria-label="Buscar reservas por pessoa ou livro" autocomplete="off">
@@ -4021,6 +4022,7 @@ document.getElementById('formLivro').addEventListener('submit', async (e) => {
             const badgeTurma = `<span style="display:inline-flex;align-items:center;background:rgba(59,130,246,0.15);color:var(--primary);border-radius:4px;padding:0.05rem 0.35rem;font-size:0.55rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:normal;line-height:1.2;">${genero}${extra}</span>`;
             const totalLivros = _totalLivrosPessoa(p);
             const badgeLivros = totalLivros === null ? '' : `<span aria-label="${totalLivros} ${totalLivros === 1 ? 'livro emprestado' : 'livros emprestados'} no total" style="display:inline-flex;align-items:center;gap:0.2rem;background:rgba(16,185,129,0.15);color:var(--success,#10b981);border-radius:4px;padding:0.05rem 0.35rem;font-size:0.55rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;line-height:1.2;"><span aria-hidden="true">📚</span> ${totalLivros} ${totalLivros === 1 ? 'LIVRO' : 'LIVROS'}</span>`;
+            const senhaReserva = escapeHtml(p.senha_reserva || 'NÃO DEFINIDA');
             return `<div style="border:1px solid var(--border);border-radius:10px;margin-bottom:0.35rem;background:var(--card);overflow:hidden;">
                 <div style="display:flex;align-items:center;padding:0.5rem 0.65rem;gap:0.55rem;">
                     <div style="text-align:left;min-width:0;flex:1 1 auto;">
@@ -4030,6 +4032,7 @@ document.getElementById('formLivro').addEventListener('submit', async (e) => {
                                 ${badgeTurma}
                                 ${badgeLivros}
                             </span>
+                            <span style="display:flex;gap:0.25rem;align-items:center;margin-top:0.2rem;font-size:0.68rem;color:var(--text-light);">SENHA DE RESERVA: <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--text);">${senhaReserva}</strong></span>
                         </span>
                     </div>
                     <div style="display:flex;flex:0 0 4.25rem;width:4.25rem;flex-direction:column;gap:0.25rem;">
@@ -5310,8 +5313,8 @@ document.getElementById('formLivro').addEventListener('submit', async (e) => {
         }, true); // true = captura, antes do toggleAccordion
     </script>
     <footer class="site-footer" aria-label="Informações do site" style="background:var(--card);border-top:1px solid var(--border);color:var(--text-light);font-size:.7rem;line-height:1.35;padding:.5rem 1rem calc(.5rem + env(safe-area-inset-bottom,0px));">
-    <b data-nome-projeto-rodape>BibVânia Online</b><br><span class="site-footer-description">Sistema de gerenciamento de biblioteca para pesquisa do acervo, empréstimos e reservas da EMTI Professora Maria Vânia Farias Linhares</span><br>
-    Versão: 3.1 · Lançamento 2026 · © 2026 Ruan Oliveira Lima ·
+    <b data-nome-projeto-rodape>BibVânia Online</b><br><span class="site-footer-description">Sistema de gerenciamento de biblioteca para pesquisa do acervo, empréstimos e reservas da EMTI Professora Maria Vânia Farias Linhares.</span><br>
+    Versão: 3.2 · Lançamento 2026 · © 2026 Ruan Oliveira Lima ·
     <span style="white-space:nowrap"><a href="https://www.instagram.com/ruanoliveiralima_/" target="_blank" rel="me author noopener" class="license-link">Instagram do autor</a></span> ·
     <span style="white-space:nowrap">Licença: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="license noopener" class="license-link">CC BY-SA 4.0</a></span>
 </footer>
@@ -6410,7 +6413,7 @@ document.getElementById('formLivro').addEventListener('submit', async (e) => {
       var sb = getSB();
       // Carregar pessoas
       var rp = await sb.from('pessoas')
-        .select('id,nome,sexo,tipo,ano_aluno,turma_aluno,pcd')
+        .select('id,nome,sexo,tipo,ano_aluno,turma_aluno,pcd,senha_reserva')
         .order('nome', { ascending: true });
       if (rp.error) throw rp.error;
       window._pessoasCache = rp.data || [];
@@ -6623,6 +6626,7 @@ document.getElementById('formLivro').addEventListener('submit', async (e) => {
           +     '<span style="display:block;font-size:0.75rem;font-weight:700;color:var(--text);line-height:1.3;">' + _eh(p.nome) + '</span>'
           +     '<span style="display:inline-flex;gap:0.25rem;align-items:center;margin-top:0.15rem;flex-wrap:wrap;">'
           +       '<span style="display:inline-flex;align-items:center;background:rgba(59,130,246,0.15);color:var(--primary);border-radius:4px;padding:0.05rem 0.35rem;font-size:0.55rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:normal;line-height:1.2;">' + etiqueta + '</span>'
+          +       '<span style="display:inline-flex;gap:0.2rem;align-items:center;margin-top:0.2rem;font-size:0.68rem;color:var(--text-light);">SENHA DE RESERVA: <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--text);">' + _eh(p.senha_reserva || 'NÃO DEFINIDA') + '</strong></span>'
           +     '</span>'
           +   '</span>'
           + '</div>'
@@ -8639,6 +8643,7 @@ function _scrollToTop(tabId) {
         var biblioteca = meta('nomebiblioteca').replace(/^\s*(?:biblioteca\s+)?comunit[aá]ria\s+/i, '').trim();
         if (biblioteca) descricao += ' da biblioteca comunitária ' + biblioteca;
     }
+    descricao = descricao.replace(/[.!?…]+$/u, '') + '.';
     document.querySelectorAll('.site-footer-description').forEach(function(el){ el.textContent = descricao; });
 })();
 </script>

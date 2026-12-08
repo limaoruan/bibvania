@@ -52,7 +52,7 @@ O sistema é composto por múltiplas páginas com funções distintas: um catál
 - Na busca, `#00`, `#06`, `#10`, `#12`, `#14`, `#16` e `#18` filtram pela classificação indicativa; é possível combinar a hashtag com título, ISBN ou autor
 - Capas dos livros com lightbox
 - Indicação visual de disponibilidade em tempo real
-- Solicitação de reserva pública por pessoa cadastrada, com confirmação posterior do bibliotecário
+- Solicitação de reserva pública por pessoa cadastrada, com confirmação posterior do bibliotecário; reservas pendentes não concluídas em 8 dias são removidas automaticamente
 - Acessibilidade: busca por voz, modo escuro, ajuste do tamanho da fonte
 - Download do acervo completo em PDF
 - Instalável como aplicativo (PWA)
@@ -222,7 +222,7 @@ As chaves do ImgBB e da Mistral AI não ficam no navegador, no GitHub nem no ban
 Cada função confere no Supabase Auth, pelo token da sessão, que quem chama é um usuário logado — por isso o cadastro público de usuários deve ficar desativado. A `vania-ia` ainda fixa o modelo e os limites, então o navegador não consegue trocá-los.
 ### Mantendo o Supabase sempre ativo
 
-O plano gratuito do Supabase pausa o projeto após cerca de 7 dias com pouca atividade no banco de dados. Para evitar isso, um monitor gratuito no Checkly abre o site em um navegador de verdade a cada 6 horas; a abertura executa o JavaScript do catálogo e lê a tabela pública `livros`, contando como atividade. O monitor usa somente a chave pública `publishable` já presente em `bibconfig.js`; nenhuma chave secreta ou `service_role` é utilizada.
+O plano gratuito do Supabase pode pausar o projeto após um período com pouca atividade no banco. O script `checkly-service.ts` abre o catálogo em um navegador real e verifica que tanto a página quanto a leitura da tabela pública `livros` respondem com HTTP 200. Assim, o fluxo executa o JavaScript do catálogo e lê o banco usando a chave pública `publishable` que já existe em `bibconfig.js`; não inclui chave secreta nem `service_role`. O arquivo está pré-configurado para a URL pública da base, e o BibMaker gera uma cópia com a URL confirmada de cada biblioteca derivada. O script não cria nem agenda um monitor: frequência, locais e alertas são definidos no painel do Checkly.
 
 A URL que o monitor deve abrir é:
 
@@ -239,29 +239,33 @@ A resposta esperada é uma requisição `GET` com URL contendo:
 Configure uma vez:
 
 1. Confirme que o `supabase_setup.sql` já foi executado no SQL Editor e que o site está publicado.
-2. Crie uma conta gratuita (plano Hobby) em [app.checklyhq.com/signup](https://app.checklyhq.com/signup) e crie um **Browser Check**.
-3. **Use o modelo copiável abaixo.** Cole o bloco completo no Browser Check do Checkly. Ele serve tanto como exemplo quanto como modelo; não é necessário manter uma pasta `checkly/` no repositório:
+2. Crie/acesse sua conta no Checkly e crie um **Browser Check** para monitoramento contínuo. Os Browser Checks aceitam testes Playwright em JavaScript/TypeScript; consulte o [guia oficial](https://www.checklyhq.com/docs/detect/synthetic-monitoring/browser-checks/quickstart/) e a [referência de suporte a Playwright](https://www.checklyhq.com/docs/detect/synthetic-monitoring/browser-checks/playwright-support/).
+3. **Use o arquivo [`checkly-service.ts`](checkly-service.ts).** Ele já contém a URL pública da base. Cole o conteúdo completo no editor do Browser Check; o bloco abaixo é uma cópia do arquivo para consulta. O script permanece na raiz do repositório como fonte versionada, sem precisar criar uma pasta `checkly/`:
 
 ```typescript
 import { test, expect } from '@playwright/test'
 
-test('Site consulta o Supabase', async ({ page }) => {
-  const resposta = page.waitForResponse(r =>
-    r.request().method() === 'GET' &&
-    r.url().includes('/rest/v1/livros?select=')
+// URL pública da BibVânia Online (base). O BibMaker troca este valor pela URL
+// GitHub Pages confirmada para cada biblioteca derivada.
+const SITE_URL = 'https://limaoruan.github.io/bibvania/'
+
+test('Site abre o catálogo e consulta os livros no Supabase', async ({ page }) => {
+  const leituraLivros = page.waitForResponse(response =>
+    response.request().method() === 'GET' &&
+    response.url().includes('/rest/v1/livros?select=')
   )
 
-  await page.goto('https://limaoruan.github.io/bibvania/', {
+  const respostaPagina = await page.goto(SITE_URL, {
     waitUntil: 'domcontentloaded',
   })
+  expect(respostaPagina?.status()).toBe(200)
 
-  const r = await resposta
-  expect(r.status()).toBe(200)
-  console.log('Status: ' + r.status())
+  const respostaSupabase = await leituraLivros
+  expect(respostaSupabase.status()).toBe(200)
 })
 ```
 
-4. Frequência: **a cada 6 horas**. Localizações: **Round-robin**. Deixe **Parallel runs** desligado, resultando em cerca de 120 execuções por mês, dentro das 1.000 gratuitas. Ative o alerta por e-mail com seu endereço.
+4. Configure a frequência como **a cada 6 horas** e as localizações como **Round-robin**; deixe **Parallel runs** desligado. Configure alertas no painel do Checkly e execute uma verificação manual antes de ativar o agendamento. As opções disponíveis podem variar conforme o plano atual do Checkly.
 5. Use **Run test** (o resultado esperado é verde), clique em **Save** e confirme que o check está ativado e não silenciado (**muted**). Executar o teste sozinho não ativa o agendamento.
 6. Depois de 6 a 12 horas, confira o histórico: devem aparecer execuções agendadas a cada 6 horas, todas verdes.
 
@@ -309,7 +313,7 @@ O catálogo público (`index.html`) não exige cadastro nem login. Qualquer visi
 
 * Clique na capa de um livro para abrir o lightbox com a imagem em tamanho maior.
 * A disponibilidade do livro é exibida em tempo real no card.
-* Quando houver exemplar disponível, clique em **Reservar**. Primeiro, leia as regras de reserva e empréstimo por perfil; depois, continue ao formulário. O formulário mostra a capa e os metadados públicos do livro (volume, edição, autor, ISBN, classificação e estoque). Digite ao menos um caractere para iniciar a busca; ela encontra trechos do nome e prioriza nomes que começam pelo termo digitado. Sem marcar opções de perfil, a busca é por alunos; marque **Funcionário** e/ou **Visitante** para pesquisar esses cadastros. A solicitação fica pendente até a equipe da biblioteca agir; enquanto isso, um exemplar é descontado da quantidade disponível.
+* Quando houver exemplar disponível, clique em **Reservar**. Primeiro, leia as regras de reserva e empréstimo por perfil; depois, continue ao formulário. O formulário mostra a capa e os metadados públicos do livro (volume, edição, autor, ISBN, classificação e estoque). Digite ao menos um caractere para iniciar a busca; ela encontra trechos do nome e prioriza nomes que começam pelo termo digitado. Sem marcar opções de perfil, a busca é por alunos; marque **Funcionário** e/ou **Visitante** para pesquisar esses cadastros. Após selecionar seu nome, informe sua senha pessoal de 8 dígitos, recebida da equipe da biblioteca. A senha é validada no banco e não é exibida na busca pública. A solicitação fica pendente até a equipe da biblioteca agir; enquanto isso, um exemplar é descontado da quantidade disponível. Se não for concluída em até 8 dias desde o pedido, é removida automaticamente e o exemplar volta ao acervo.
 * **Alunos e visitantes** podem manter uma reserva pendente por vez. Para reservar outro livro, precisam confirmar a substituição da reserva atual. Pela regra de reservas, ambos só podem concluir uma reserva em empréstimo depois de devolver eventual empréstimo ativo (mais restritivo que o fluxo manual de visitantes).
 * **Funcionários** não têm limite numérico de reservas pendentes nem de empréstimos ativos, desde que haja exemplares disponíveis para reservar.
 * Ao cancelar, o exemplar volta à quantidade disponível; ao confirmar, a reserva vira empréstimo sem descontar o mesmo exemplar duas vezes. Outros exemplares livres podem ser emprestados normalmente enquanto a reserva aguarda.
@@ -355,11 +359,11 @@ Como referência, a análise considera tendências de violência, sexo e nudez e
 | --- | --- |
 | **Cadastro** | Cadastro manual de livros via formulário. No topo, o campo "Pesquisar livro cadastrado" (título, autor, ISBN ou ID) carrega os dados do livro escolhido no próprio formulário; o botão passa a "Editar livro" e o botão "✕ Novo livro" volta ao modo de cadastro. |
 | **Empréstimo** | Registra a saída de um livro para um aluno, visitante ou funcionário. Alunos podem ter um empréstimo ativo por vez; visitantes e funcionários podem ter vários pelo fluxo manual. Informe o livro, o leitor e a data prevista de devolução. |
-| **Reservas** | Lista solicitações pendentes. Permite emprestar (com validação atualizada do estoque e das regras por perfil) ou cancelar, mantendo histórico. |
+| **Reservas** | Lista solicitações pendentes. Permite emprestar (com validação atualizada do estoque e das regras por perfil) ou cancelar; as pendentes não concluídas em 8 dias são removidas, enquanto as concluídas e canceladas permanecem no histórico. |
 | **Devoluções** | Lista os empréstimos ativos agrupados por urgência (🔴 atrasado, 🟡 devolver hoje, 🟢 em aberto, ⚫ sem data). Permite registrar devolução, renovar prazo ou consultar histórico. |
 | **Acervo** | Visualização completa do acervo em carrossel. Permite busca, filtragem, edição rápida e exclusão. |
 | **Pessoas** | Cadastro de alunos (nome, sexo, nível, ano e turma), visitantes e funcionários. Os perfis permitem marcar PcD. |
-| **Lista de Pessoas** | Lista paginada de todos os cadastros com busca por nome e o total de livros pegos emprestados por pessoa. |
+| **Lista de Pessoas** | Lista paginada de cadastros com busca por nome, total de livros emprestados e senha individual de reserva com 8 dígitos; repasse o código ao leitor. |
 | **Relatório** | Indicadores de acervo e circulação; agora inclui reservas do período por status (pendentes, concluídas e canceladas). |
 
 #### Registrando uma devolução
@@ -457,7 +461,7 @@ Módulo central do sistema, importado como ES Module por `index.html` e `admin.h
   - autenticação: `signIn`, `signOut`, `getSession`, `checkAuth`, `redirectIfLoggedIn` e `onAuthStateChange`;
   - livros: `getLivros`, `getLivroPorId`, `getCapa`, `getIdsComCapa`, `getCapas`, `getCapaUnica`, `getProximoIdDisponivel`, `salvarLivro`, `atualizarLivro` e `excluirLivro`;
   - empréstimos: `registrarEmprestimo`, `atualizarEmprestimo`, `excluirEmprestimo`, `registrarDevolucao`, `getEmprestimos`, `getHistoricoPessoa`, `getEmprestimosAtivosComLivro`, `getEmprestimosAtivos` e `getStatusEmprestimosPublico`;
-  - reservas: `buscarPessoasParaReserva`, `criarReservaPublica`, `getReservasPendentes`, `getReservas`, `cancelarReserva` e `concluirReserva`;
+  - reservas: `buscarPessoasParaReserva`, `criarReservaPublica`, `expirarReservasPendentes`, `getReservasPendentes`, `getReservas`, `cancelarReserva` e `concluirReserva`;
   - pessoas: `getPessoas`, `salvarPessoa`, `atualizarPessoa` e `excluirPessoa`;
   - Realtime: `onLivrosChange`, `onEmprestimosChange`, `onPessoasChange` e `onReservasChange`, que compartilham um canal por tabela com vários callbacks;
   - `DB.CATEGORIAS`: as 7 classificações indicativas (LIVRE, 6, 10, 12, 14, 16 e 18 anos).
@@ -473,7 +477,7 @@ Configuração pública do frontend: define `window.BIBVANIA_CONFIG` (objeto con
 
 ##### `service-worker.js` e `manifest.webmanifest`
 
-PWA do catálogo e do painel. O `service-worker.js` (cache `bibvania-shell-v0.7@<escopo do site>`, separado por biblioteca) guarda a casca do site (`index.html`, `admin.html`, `bibconfig.js`, `bibcore.js`, `style.css`, `van-ia.prompt`, o manifesto, favicons, ícones, `logo.png` e `og-image.png`) e **nunca intercepta o Supabase nem outras origens**: só trata requisições GET da mesma origem, buscando na rede primeiro e usando o cache como reserva; caches de versões antigas são apagados ao ativar. A versão do cache segue sempre a regra **versão do projeto-base − 2,4** (atualmente `3.1 − 2,4 = 0.7`); ao mudar a versão-base, ajuste o número do cache conforme essa conta. O `manifest.webmanifest` define nome e `short_name`, `display: standalone`, cores (`#0f172a` de fundo e `#2563eb` de tema), orientação e os ícones `icon-192.png` e `icon-512.png`.
+PWA do catálogo e do painel. O `service-worker.js` (cache `bibvania-shell-v0.8@<escopo do site>`, separado por biblioteca) guarda a casca do site (`index.html`, `admin.html`, `bibconfig.js`, `bibcore.js`, `style.css`, `van-ia.prompt`, o manifesto, favicons, ícones, `logo.png` e `og-image.png`) e **nunca intercepta o Supabase nem outras origens**: só trata requisições GET da mesma origem, buscando na rede primeiro e usando o cache como reserva; caches de versões antigas são apagados ao ativar. A versão do cache segue sempre a regra **versão do projeto-base − 2,4** (atualmente `3.2 − 2,4 = 0.8`); ao mudar a versão-base, ajuste o número do cache conforme essa conta. O `manifest.webmanifest` define nome e `short_name`, `display: standalone`, cores (`#0f172a` de fundo e `#2563eb` de tema), orientação e os ícones `icon-192.png` e `icon-512.png`.
 
 ##### Imagens e ícones
 
@@ -483,9 +487,13 @@ PWA do catálogo e do painel. O `service-worker.js` (cache `bibvania-shell-v0.7@
 
 O `robots.txt` libera o site para buscadores, mas bloqueia `/admin.html` e `/bibconfig.claude`, e aponta para o sitemap. O `sitemap.xml` lista apenas a página pública (a raiz do site). Em bibliotecas derivadas, os endereços são os da própria biblioteca.
 
+##### `checkly-service.ts`
+
+Script Playwright TypeScript pronto para colar em um Browser Check do Checkly. Abre a URL pública da base, confirma HTTP 200 da página e da leitura GET à tabela `livros` no Supabase. Não contém segredos e não cria o monitor; frequência, localizações e alertas são definidos no painel do Checkly. Em bibliotecas derivadas, o BibMaker gera uma cópia com a URL GitHub Pages confirmada para aquela biblioteca.
+
 ##### Monitor do Supabase (Checkly)
 
-O Checkly é configurado e executado externamente ao repositório. O teste Playwright completo fica como modelo copiável na seção "Mantendo o Supabase sempre ativo" deste README; a pasta `checkly/` e um arquivo de teste separado não são necessários. Remover a cópia do repositório não altera um monitor que já esteja configurado no Checkly.
+O arquivo raiz `checkly-service.ts` contém o teste Playwright configurado para a URL pública da base e é a fonte versionada a colar em um Browser Check. O BibMaker gera esse mesmo arquivo para cada biblioteca derivada, substituindo a URL pela respectiva Página GitHub Pages. O monitor, sua frequência, locais e alertas continuam sendo criados e administrados no Checkly; o arquivo não contém credenciais nem configura sozinho um recurso externo. O README mantém uma cópia sincronizada do script para facilitar a configuração.
 
 ##### `CHANGELOG.md`
 
@@ -497,7 +505,7 @@ O `.gitignore` impede o envio de `bibconfig.claude` e arquivos `.env` ao GitHub.
 
 ##### `supabase_setup.sql`
 
-Script SQL completo para criação das tabelas, triggers, RLS, políticas e RPCs. Em um projeto novo, execute-o no SQL Editor do Supabase. Em uma instalação existente, não reaplique o arquivo completo às cegas: consulte a comparação do BibMaker, faça backup, revise a migração indicada e aplique somente o necessário, após autorização. O script contém blocos idempotentes de migração de colunas, mas isso não substitui a revisão do impacto; ele não apaga a tabela de reservas. No final, solicita a recarga do cache de funções do PostgREST. Cria/configura `livros`, `emprestimos`, `pessoas`, `reservas` e `livros_excluidos` (histórico de exclusão de livros). Não há tabela de administradores: quem está autenticado é administrador, e o nome e a foto de perfil ficam no `user_metadata` do Supabase Auth. Os triggers recalculam `quantidade_disponivel`, validam o estoque de reservas e empréstimos, sincronizam a disponibilidade ao editar `quantidade_total` e protegem livros com reservas pendentes; as RPCs `bv_buscar_pessoas_reserva`, `bv_criar_reserva` e `bv_concluir_reserva` atendem às reservas. Inclui migração automática de `pessoa_id` em empréstimos existentes.
+Script SQL completo para criação das tabelas, triggers, RLS, políticas e RPCs. Em um projeto novo, execute-o no SQL Editor do Supabase. Em uma instalação existente, não reaplique o arquivo completo às cegas: consulte a comparação do BibMaker, faça backup, revise a migração indicada e aplique somente o necessário, após autorização. O script contém blocos idempotentes de migração de colunas, mas isso não substitui a revisão do impacto; ele não apaga a tabela de reservas. No final, solicita a recarga do cache de funções do PostgREST. A limpeza de reservas expiradas é programada pelo `pg_cron` quando disponível; caso contrário, a fila do admin e novas solicitações fazem a limpeza como fallback. Cria/configura `livros`, `emprestimos`, `pessoas`, `reservas` e `livros_excluidos` (histórico de exclusão de livros). Não há tabela de administradores: quem está autenticado é administrador, e o nome e a foto de perfil ficam no `user_metadata` do Supabase Auth. Os triggers recalculam `quantidade_disponivel`, validam o estoque de reservas e empréstimos, sincronizam a disponibilidade ao editar `quantidade_total` e protegem livros com reservas pendentes; as RPCs `bv_buscar_pessoas_reserva`, `bv_criar_reserva`, `bv_concluir_reserva` e `bv_expirar_reservas` atendem às reservas. A senha `senha_reserva` é gerada no banco e só fica disponível à sessão autenticada do admin; a busca pública não a retorna. A migração `migration_reservas_8_dias_e_senha.sql` atualiza instalações existentes; revise-a e aplique-a no SQL Editor antes de publicar a nova versão do site. Inclui migração automática de `pessoa_id` em empréstimos existentes.
 
 ##### `van-ia.prompt`
 
@@ -537,7 +545,7 @@ Documentação de instalação e uso voltada ao GitHub. Inclui pré-requisitos, 
 
 #### Arquitetura técnica resumida
 
-* **Rodapé por modalidade:** os três rodapés (`index.html`, login e painel) montam sua descrição a partir das metatags comuns `tipobib`, `denominacaoescola`, `nomeescola` e `nomebiblioteca`. Bibliotecas escolares exibem a denominação da escola e o nome oficial; comunitárias exibem "biblioteca comunitária" seguido do nome, sem duplicar esse prefixo quando já estiver preenchido no cadastro.
+* **Rodapé por modalidade:** os três rodapés (`index.html`, login e painel) montam sua descrição a partir das metatags comuns `tipobib`, `denominacaoescola`, `nomeescola` e `nomebiblioteca`. Bibliotecas escolares exibem a denominação da escola e o nome oficial; comunitárias exibem "biblioteca comunitária" seguido do nome, sem duplicar esse prefixo quando já estiver preenchido no cadastro. A descrição mostrada termina sempre com um ponto final.
 * **Nome do projeto no cabeçalho:** o título abaixo da logo (`<h1 data-nome-projeto>` no `index.html` e duas vezes no `admin.html`), o cabeçalho e o rodapé do PDF do acervo e o cabeçalho dos relatórios leem a metatag `nomeprojeto`, que existe nos dois HTMLs com o mesmo valor (na base, "BibVânia Online"). Se a meta estiver vazia, vale o texto escrito no `<h1>`. Em bibliotecas derivadas, o BibMaker preenche a meta e o texto inicial do `<h1>` com o Nome do Projeto, na geração e em toda atualização.
 * **Identidade da biblioteca no cabeçalho:** o bloco de duas linhas com o nome da biblioteca (ex.: "BIBLIOTECA ESCOLAR DA EMTI" / "PROFESSORA MARIA VÂNIA FARIAS LINHARES"), o aria-label desse bloco e os cabeçalhos dos relatórios e do PDF são montados por um script na `<head>` do `index.html` e do `admin.html` a partir das metatags de identidade (`tipobib`, `tipolabel`, `denominacaoescola`, `nomeescola` e `nomebiblioteca`), que gravam o resultado em `nomeesc1` e `nomeesc2`. O mesmo script preenche o nome do projeto em negrito dos rodapés (`data-nome-projeto-rodape`) com a metatag `nomeprojeto`. Assim os dados vêm de um único lugar, o mesmo que o texto do rodapé já usa.
 * **Nada da base fica na biblioteca derivada:** o endereço do banco existe só no `bibconfig.js`, que também cria o `preconnect` ao Supabase e fornece `BIBVANIA_CHAVE`, usada para nomear as chaves de `localStorage` do painel (nome do bibliotecário, última atividade) com o identificador do projeto Supabase; assim, bibliotecas publicadas na mesma origem do GitHub Pages não leem os dados umas das outras. O nome do PDF do acervo e os textos alternativos das logos usam a metatag `nomeprojeto`. Continuam apontando para a base, de propósito, a verificação de versão, o botão do modal de atualização e a atribuição e licença.
@@ -551,7 +559,7 @@ Documentação de instalação e uso voltada ao GitHub. Inclui pré-requisitos, 
 * **Limites de circulação:** alunos e visitantes podem ter uma reserva pendente; ambos precisam devolver empréstimo ativo antes de concluir reserva. No fluxo manual, alunos têm limite de um empréstimo ativo, enquanto visitantes e funcionários podem ter vários. Funcionários não têm limite numérico de reservas, respeitado o estoque.
 * **Paginação automática:** `DB._fetchAll()` contorna o limite nativo de 1000 registros por requisição do Supabase, paginando automaticamente em lotes para exibir o acervo completo.
 * **Realtime:** `bibcore.js` mantém um canal por tabela (`livros`, `emprestimos`, `pessoas`, `reservas`) e reutiliza o mesmo canal para todos os callbacks registrados. O catálogo público só assina `livros`; o painel assina as quatro tabelas.
-* **PWA e cache:** o `service-worker.js` pré-carrega a casca estática e usa rede primeiro; além disso, grava no cache respostas bem-sucedidas a requisições GET da mesma origem. Não intercepta o Supabase nem outras origens. O cache é versionado e separado por escopo (`bibvania-shell-v0.7@<escopo do site>`); sua versão segue sempre a versão do projeto-base menos 2,4.
+* **PWA e cache:** o `service-worker.js` pré-carrega a casca estática e usa rede primeiro; além disso, grava no cache respostas bem-sucedidas a requisições GET da mesma origem. Não intercepta o Supabase nem outras origens. O cache é versionado e separado por escopo (`bibvania-shell-v0.8@<escopo do site>`); sua versão segue sempre a versão do projeto-base menos 2,4.
 * **Padronização de texto:** `padronizarObjeto()` (em `bibcore.js`) grava os campos de texto em maiúsculas, exceto os de URL e texto alternativo.
 
 #### Convenções e padrões internos

@@ -285,9 +285,92 @@ CREATE TABLE IF NOT EXISTS pessoas (
     tipo TEXT NOT NULL CHECK (tipo IN ('aluno', 'funcionario', 'visitante')),
     ano_aluno INTEGER,
     turma_aluno TEXT,
+    senha_reserva TEXT,
     pcd BOOLEAN DEFAULT FALSE,
     data_cadastro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Credencial individual para confirmar reservas públicas. O segredo fica somente no banco
+-- e só é lido pelo admin autenticado; a RPC de busca pública não inclui esta coluna.
+ALTER TABLE public.pessoas ADD COLUMN IF NOT EXISTS senha_reserva TEXT;
+
+CREATE OR REPLACE FUNCTION public.bv_gerar_senha_reserva()
+RETURNS TEXT
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_digitos TEXT;
+BEGIN
+    -- Gera um candidato aleatório de 8 dígitos e repete se já estiver atribuído a alguém.
+    LOOP
+        v_digitos := '';
+        WHILE char_length(v_digitos) < 8 LOOP
+            v_digitos := v_digitos || regexp_replace(gen_random_uuid()::TEXT, '[^0-9]', '', 'g');
+        END LOOP;
+        v_digitos := left(v_digitos, 8);
+        IF NOT EXISTS (SELECT 1 FROM public.pessoas WHERE senha_reserva = v_digitos) THEN
+            RETURN v_digitos;
+        END IF;
+    END LOOP;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.bv_gerar_senha_reserva() FROM PUBLIC, anon, authenticated;
+
+-- Migra os cadastros existentes linha a linha, preserva códigos válidos e evita duplicatas.
+DO $$
+DECLARE
+    v_pessoa_id BIGINT;
+BEGIN
+    FOR v_pessoa_id IN
+        SELECT id FROM public.pessoas
+        WHERE senha_reserva IS NULL OR senha_reserva !~ '^[0-9]{8}$'
+        ORDER BY id
+    LOOP
+        UPDATE public.pessoas
+        SET senha_reserva = public.bv_gerar_senha_reserva()
+        WHERE id = v_pessoa_id;
+    END LOOP;
+END
+$$;
+ALTER TABLE public.pessoas ALTER COLUMN senha_reserva SET NOT NULL;
+DO $$
+BEGIN
+    ALTER TABLE public.pessoas
+        ADD CONSTRAINT pessoas_senha_reserva_8_digitos
+        CHECK (senha_reserva ~ '^[0-9]{8}$');
+EXCEPTION WHEN duplicate_object THEN
+    NULL;
+END
+$$;
+DO $$
+BEGIN
+    ALTER TABLE public.pessoas
+        ADD CONSTRAINT pessoas_senha_reserva_unica UNIQUE (senha_reserva);
+EXCEPTION WHEN duplicate_object THEN
+    NULL;
+END
+$$;
+
+CREATE OR REPLACE FUNCTION public.bv_atribuir_senha_reserva_pessoa()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    -- A senha sempre é gerada pelo sistema em novos cadastros; não aceita valor fornecido pelo cliente.
+    NEW.senha_reserva := public.bv_gerar_senha_reserva();
+    RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.bv_atribuir_senha_reserva_pessoa() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS trigger_atribuir_senha_reserva_pessoa ON public.pessoas;
+CREATE TRIGGER trigger_atribuir_senha_reserva_pessoa
+BEFORE INSERT ON public.pessoas
+FOR EACH ROW EXECUTE FUNCTION public.bv_atribuir_senha_reserva_pessoa();
 
 -- RLS ligado: sem uma política que permita, ninguém acessa a tabela. As políticas abaixo
 -- liberam leitura e escrita somente ao usuário autenticado (admin).
@@ -509,7 +592,7 @@ DROP VIEW IF EXISTS public.emprestimos_status_publico;
 
 
 -- 15. RESERVAS (catálogo público + fila operacional)
--- Cada reserva pendente ocupa um exemplar até ser cancelada ou convertida em empréstimo.
+-- Cada reserva pendente ocupa um exemplar até ser cancelada, concluída ou expirar após 8 dias.
 -- O catálogo anônimo não recebe SELECT direto nas tabelas pessoas, emprestimos ou reservas.
 CREATE TABLE IF NOT EXISTS public.reservas (
     id BIGSERIAL PRIMARY KEY,
@@ -776,12 +859,51 @@ $$;
 REVOKE ALL ON FUNCTION public.bv_buscar_pessoas_reserva(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.bv_buscar_pessoas_reserva(TEXT) TO anon, authenticated;
 
--- Cria a reserva sem liberar INSERT direto ao papel anon. A mesma transação
--- valida disponibilidade, perfil e limites, cancelando a anterior apenas quando
--- aluno/visitante confirmam a troca. Reservas antigas ficam preservadas no histórico.
+-- Remove reservas que permaneceram pendentes por 8 dias completos.
+-- A exclusão dispara o trigger de disponibilidade e libera o exemplar no acervo.
+CREATE OR REPLACE FUNCTION public.bv_apagar_reservas_expiradas()
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_removidas INTEGER;
+BEGIN
+    DELETE FROM public.reservas
+    WHERE status = 'pendente'
+      AND data_reserva <= CURRENT_TIMESTAMP - INTERVAL '8 days';
+    GET DIAGNOSTICS v_removidas = ROW_COUNT;
+    RETURN v_removidas;
+END;
+$$;
+-- Função interna: só pode ser chamada pelo proprietário, pelas RPCs controladas e pelo pg_cron.
+REVOKE ALL ON FUNCTION public.bv_apagar_reservas_expiradas() FROM PUBLIC, anon, authenticated;
+
+-- RPC do admin: autenticação obrigatória; não concede DELETE direto na tabela.
+CREATE OR REPLACE FUNCTION public.bv_expirar_reservas()
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    IF (SELECT auth.uid()) IS NULL THEN
+        RAISE EXCEPTION 'Apenas usuário autenticado pode expirar reservas';
+    END IF;
+    RETURN public.bv_apagar_reservas_expiradas();
+END;
+$$;
+REVOKE ALL ON FUNCTION public.bv_expirar_reservas() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.bv_expirar_reservas() TO authenticated;
+
+-- Cria a reserva pública exigindo a senha individual; valida PIN, disponibilidade, perfil e limites na mesma transação.
+-- A senha não é copiada para a tabela de reservas. Reservas pendentes vencidas são removidas após 8 dias.
+DROP FUNCTION IF EXISTS public.bv_criar_reserva(BIGINT, BIGINT, BOOLEAN);
 CREATE OR REPLACE FUNCTION public.bv_criar_reserva(
     p_livro_id BIGINT,
     p_pessoa_id BIGINT,
+    p_senha_reserva TEXT,
     p_trocar BOOLEAN DEFAULT FALSE
 )
 RETURNS JSONB
@@ -795,6 +917,9 @@ DECLARE
     v_reserva_id BIGINT;
     v_tem_pendente BOOLEAN;
 BEGIN
+    -- Remove reservas pendentes com 8 dias completos antes de validar limite e estoque.
+    PERFORM public.bv_apagar_reservas_expiradas();
+
     -- Trava a linha da pessoa (FOR UPDATE) para que duas reservas simultâneas dela não passem
     -- pelo limite de "uma reserva pendente" ao mesmo tempo.
     SELECT * INTO v_pessoa
@@ -803,6 +928,12 @@ BEGIN
     FOR UPDATE;
     IF NOT FOUND THEN
         RETURN jsonb_build_object('ok', false, 'codigo', 'pessoa_nao_encontrada');
+    END IF;
+
+    -- Confere a senha sem devolvê-la nem consultá-la pela busca pública.
+    IF COALESCE(p_senha_reserva, '') !~ '^[0-9]{8}$'
+       OR v_pessoa.senha_reserva IS DISTINCT FROM p_senha_reserva THEN
+        RETURN jsonb_build_object('ok', false, 'codigo', 'senha_incorreta');
     END IF;
 
     -- Trava o livro e confirma que ainda há exemplar disponível; senão devolve o código 'indisponivel'.
@@ -850,8 +981,55 @@ BEGIN
 END;
 $$;
 -- RPC PÚBLICA: é o único caminho para o visitante (anon) criar uma reserva.
+REVOKE ALL ON FUNCTION public.bv_criar_reserva(BIGINT, BIGINT, TEXT, BOOLEAN) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.bv_criar_reserva(BIGINT, BIGINT, TEXT, BOOLEAN) TO anon, authenticated;
+
+-- Compatibilidade segura com páginas antigas: chamadas sem senha são recusadas, nunca aceitas.
+CREATE OR REPLACE FUNCTION public.bv_criar_reserva(
+    p_livro_id BIGINT, p_pessoa_id BIGINT, p_trocar BOOLEAN DEFAULT FALSE
+) RETURNS JSONB
+LANGUAGE SQL
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+    SELECT jsonb_build_object('ok', false, 'codigo', 'senha_obrigatoria');
+$$;
 REVOKE ALL ON FUNCTION public.bv_criar_reserva(BIGINT, BIGINT, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.bv_criar_reserva(BIGINT, BIGINT, BOOLEAN) TO anon, authenticated;
+
+-- Habilita o pg_cron quando possível e agenda a limpeza a cada 15 minutos.
+-- A rotina é idempotente; falhas da extensão não interrompem a migração, pois o admin
+-- e novas solicitações também limpam vencidas como fallback.
+DO $$
+DECLARE
+    v_job_id BIGINT;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+        BEGIN
+            EXECUTE 'CREATE EXTENSION IF NOT EXISTS pg_cron';
+        EXCEPTION WHEN OTHERS THEN
+            RAISE NOTICE 'pg_cron não pôde ser habilitado; a limpeza ocorrerá ao abrir a fila ou criar nova reserva.';
+        END;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+        BEGIN
+            FOR v_job_id IN
+                SELECT jobid FROM cron.job WHERE jobname = 'bibvania-expirar-reservas-8-dias'
+            LOOP
+                PERFORM cron.unschedule(v_job_id);
+            END LOOP;
+            PERFORM cron.schedule(
+                'bibvania-expirar-reservas-8-dias',
+                '*/15 * * * *',
+                'SELECT public.bv_apagar_reservas_expiradas();'
+            );
+        EXCEPTION WHEN OTHERS THEN
+            RAISE NOTICE 'Agendamento do pg_cron falhou; a limpeza ocorrerá ao abrir a fila ou criar nova reserva.';
+        END;
+    END IF;
+END
+$$;
+
 
 -- Converte reserva em empréstimo de forma atômica. Se qualquer validação ou INSERT
 -- falhar, o status pendente também sofre rollback. Alunos e visitantes só concluem

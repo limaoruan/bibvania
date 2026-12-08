@@ -16,7 +16,7 @@
  * QUANDO MEXER AQUI
  *   • Mudou a lista de arquivos da casca? Atualize SHELL.
  *   • A versão de CACHE acompanha a versão do projeto-base menos 2,4
- *     (projeto 3.1 → cache v0.7). Ao mudar a versão-base, atualize este número;
+ *     (projeto 3.2 → cache v0.8). Ao mudar a versão-base, atualize este número;
  *     o evento "activate" apaga os caches antigos deste escopo.
  *
  * REGISTRO: feito por index.html e admin.html (navigator.serviceWorker.register).
@@ -27,9 +27,9 @@
 // portanto, o mesmo armazenamento de caches; o escopo entra no nome do cache para um site nunca apagar o de outro.
 const ESCOPO = new URL(self.registration.scope).pathname;
 
-// Regra: versão do cache = versão do projeto-base − 2,4 (3.1 − 2,4 = 0.7).
+// Regra: versão do cache = versão do projeto-base − 2,4 (3.2 − 2,4 = 0.8).
 // Mudar o nome/versionamento faz o activate remover o cache antigo deste escopo.
-const CACHE = 'bibvania-shell-v0.7@' + ESCOPO;
+const CACHE = 'bibvania-shell-v0.8@' + ESCOPO;
 
 // Arquivos pré-carregados na instalação. Se um deles não existir (404),
 // cache.addAll falha e o service worker não é instalado: mantenha a lista
